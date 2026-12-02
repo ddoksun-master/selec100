@@ -787,8 +787,11 @@ function layout(){
   lastW=w;
   /* 태블릿 화면 크기와 비교: 분할로 작아지면 결과만 (해상도 배율과 무관) */
   let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}
-  const only=w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
-  const pop=only&&h<sc[1]*.9&&w<sc[0]*.9;
+  /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
+  const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
+  const FP=/[?&#]pop\b/.test(location.search+location.hash),float=w<rw*.9&&h<rh*.9;
+  const only=FP||float||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
+  const pop=FP||(only&&h<rh*.9&&w<rw*.9);
   a.className=only?'only '+(w>=h*.85?'wide':'')+(pop?' pop':''):(h>w?'tall ':'')+(S.panel?'':'solo');
   if(only&&edit!==null)closeForm();
   /* 분할을 풀고 다시 커지면, 다음 터치에서 전체화면 */
