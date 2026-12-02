@@ -1375,6 +1375,9 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 #app#app .dots button:nth-child(2)::before{content:'2'}
 #app#app .dots button:nth-child(3)::before{content:'3'}
 #app#app .dots button.on::before{background:#1f2937!important;color:#fff}
+/* 세로: 카드마다 줄 높이를 같게(줄 수가 달라도 글자 위치 일치) */
+#app#app.tall:not(.only) .card .glist{grid-template-rows:none!important;grid-auto-rows:29px!important;align-content:start!important;gap:3px!important}
+#app#app.tall:not(.only) .card .glist .gi{height:29px!important;min-height:0!important}
 </style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
