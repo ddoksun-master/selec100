@@ -612,8 +612,8 @@ function fsToggle(){(fsOn()?document.exitFullscreen():document.documentElement.r
 function fsRequest(){document.documentElement.requestFullscreen().catch(()=>{})}
 /* 처음부터 전체화면: 브라우저는 터치 없이 전체화면을 허용하지 않으므로, 화면을 처음 누르는 순간 전체화면으로 바꿈.
    분할 화면(결과만 보기)에서는 하지 않음 */
-let FS_WANT=true,wasOnly=false;
-document.addEventListener('pointerdown',()=>{if(FS_WANT&&fsOk()&&!fsOn())fsRequest()},true);
+let FS_WANT=false,wasOnly=false;
+/* 자동 전체화면 없음 */
 function paintSide(){
   const open=$('app').classList.contains('solo'),tall=$('app').classList.contains('tall'),b=$('side');
   b.innerHTML=open?'<span>◀</span><span>열기</span>':'<span>닫기</span><span>'+(tall?'▼':'▶')+'</span>';
@@ -807,7 +807,7 @@ function layout(){
   if(only&&edit!==null)closeForm();
   {const u=$('unforce');if(u)u.style.display=(FORCE&&only)?'block':'none'}
   /* 분할을 풀고 다시 커지면, 다음 터치에서 전체화면 */
-  if(!only&&wasOnly)FS_WANT=true;wasOnly=only;
+  wasOnly=only;
 }
 addEventListener('resize',()=>{layout();if(INL&&INL.el&&INL.el.contains(document.activeElement))return;render()});
 addEventListener('storage',e=>{if(e.key===KEY&&edit===null){S=load();lastW=0;layout();render()}});
