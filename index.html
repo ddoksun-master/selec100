@@ -535,7 +535,7 @@ input{height:48px;font-size:21px;padding:0 12px;border:2px solid #6b7280;border-
 </style>
 </head>
 <body>
-<div id="app">
+<button id="unforce" type="button" onclick="setForce(false)">전체화면</button><div id="app">
  <main id="pick"><div id="bar"><div id="tabs" style="display:contents"></div></div><div id="folder"><div id="steps"></div><div id="cols"></div></div><div id="foot"><p id="note"><span>※ 종목별 난이도는 인증등급 평가와 무관합니다. 자신의 운동수행능력에 맞춰 선택 바랍니다.</span></p></div></main>
  <aside id="res" aria-live="polite"></aside>
  <button type="button" id="side"></button>
@@ -653,6 +653,7 @@ function render(){
   const osw=bar.querySelector('.sw');if(osw)osw.remove();
   
   tabs.append(btn('vt',VIEW==='tabs'?'모아보기':'설명추가',()=>{VIEW=VIEW==='tabs'?'min':'tabs';S.view=VIEW;commit()}));
+  tabs.append(btn('vt spl','분할화면',()=>setForce(true)));
   paintSide();
   const st=$('steps');st.textContent='';
   CATS.forEach((c,i)=>{const b=btn('step'+(i===step?' on':''),null,()=>{step=i;render()});color(b,c);
@@ -780,6 +781,9 @@ $('side').onclick=()=>setPanel($('app').classList.contains('solo'));
 /* 정보 창은 '닫기'·'완료'만 (삭제는 카드의 삭제로) */
 $('del').onclick=()=>{closeForm();commit()};
 /* 전체화면: 선택+결과 / 작게 줄이면: 결과만 */
+/* 분할화면 고정: 창 크기와 상관없이 결과 칸(분할 화면)만 보임. 되돌리기 버튼으로 해제 */
+let FORCE=false;try{FORCE=sessionStorage.getItem('select-force')==='1'}catch(e){}
+function setForce(v){FORCE=v;try{sessionStorage.setItem('select-force',v?'1':'0')}catch(e){}lastW=0;layout();render()}
 function layout(){
   const w=innerWidth,h=innerHeight;
   /* 키보드가 올라와 높이만 줄어든 경우에는 화면을 바꾸지 않음 */
@@ -790,10 +794,11 @@ function layout(){
   /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
   const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
   const FP=/[?&#]pop\b/.test(location.search+location.hash),float=w<rw*.9&&h<rh*.9;
-  const only=FP||float||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
+  const only=FORCE||FP||float||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
   const pop=FP||(only&&h<rh*.9&&w<rw*.9);
   a.className=only?'only '+(w>=h*.85?'wide':'')+(pop?' pop':''):(h>w?'tall ':'')+(S.panel?'':'solo');
   if(only&&edit!==null)closeForm();
+  {const u=$('unforce');if(u)u.style.display=(FORCE&&only)?'block':'none'}
   /* 분할을 풀고 다시 커지면, 다음 터치에서 전체화면 */
   wasOnly=only;
 }
@@ -1366,10 +1371,10 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 #app#app .card.g-teen,#app#app .gnone.g-teen{background:#f0f9fd}
 #app#app .card.g-adult,#app#app .gnone.g-adult{background:#fef3f7}
 #app#app .card.g-senior,#app#app .gnone.g-senior{background:#f0faf4}
-#app#app .card.g-kid:not(.cur){border-color:#fffbef}
-#app#app .card.g-teen:not(.cur){border-color:#f0f9fd}
-#app#app .card.g-adult:not(.cur){border-color:#fef3f7}
-#app#app .card.g-senior:not(.cur){border-color:#f0faf4}
+#app#app .card.g-kid{border-color:#fffbef}
+#app#app .card.g-teen{border-color:#f0f9fd}
+#app#app .card.g-adult{border-color:#fef3f7}
+#app#app .card.g-senior{border-color:#f0faf4}
 #app#app .card[class*=" g-"] .gi:not([style*="--soft"]),#app#app .gnone .gi:not([style*="--soft"]){background:#fff}
 /* 1·2·3등급 버튼·제목: 연령대 색(연하게) */
 #app#app .g-kid .gtabs button.on,#app#app .g-kid .gfix{background:#fff2cc!important;border-color:#f7e4ab!important;color:#8a5200!important}
@@ -1388,9 +1393,6 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 #app#app .dots button:nth-child(2)::before{content:'2'}
 #app#app .dots button:nth-child(3)::before{content:'3'}
 #app#app .dots button.on::before{background:#1f2937!important;color:#fff}
-/* 세로: 카드마다 줄 높이를 같게(줄 수가 달라도 글자 위치 일치) */
-#app#app.tall:not(.only) .card .glist{grid-template-rows:none!important;grid-auto-rows:29px!important;align-content:start!important;gap:3px!important}
-#app#app.tall:not(.only) .card .glist .gi{height:29px!important;min-height:0!important}
 /* 등급 넘길 때 살짝 밀리는 움직임 */
 @keyframes slL{from{transform:translateX(40px);opacity:.2}to{transform:none;opacity:1}}
 @keyframes slR{from{transform:translateX(-40px);opacity:.2}to{transform:none;opacity:1}}
@@ -1406,14 +1408,24 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 /* 측정자 줄·1등급 줄: 카드 테두리까지 여백 없이 채움 */
 #app#app .card[class*=" g-"]{padding:0!important;gap:0!important;overflow:hidden!important}
 #app#app:not(.solo) .card[class*=" g-"] .head,#app#app .card[class*=" g-"] .head{margin:0!important;height:46px!important;padding:0 13px!important;border-radius:0!important;flex:none}
-#app#app:not(.solo) .card[class*=" g-"]:not(.cur) .head,#app#app .card[class*=" g-"]:not(.cur) .head{margin:-3px -3px 0!important;padding:0 16px!important;height:49px!important}
+#app#app:not(.solo) .card[class*=" g-"] .head,#app#app .card[class*=" g-"] .head{margin:-3px -3px 0!important;padding:0 16px!important;height:49px!important}
 #app#app .card[class*=" g-"] .pgw{margin:0!important}
-#app#app .card[class*=" g-"]:not(.cur) .pgw{margin:0 -3px!important}
+#app#app .card[class*=" g-"] .pgw{margin:0 -3px!important}
 #app#app .card[class*=" g-"] .pg2{padding:0!important;gap:6px!important}
 #app#app .card[class*=" g-"] .gtabs .gfix{border-radius:0!important;border:0!important}
 #app#app .card[class*=" g-"] .glist{padding:0 8px!important}
-#app#app .card[class*=" g-"]:not(.cur) .glist{padding:0 11px!important}
+#app#app .card[class*=" g-"] .glist{padding:0 11px!important}
 #app#app .card[class*=" g-"] .dots{padding:2px 0 5px}
+/* 종목 수정 줄: 바깥 테두리 없앰 */
+#app#app .gi.gpick{box-shadow:none!important;border:0!important;background:transparent!important}
+/* 종목 줄은 아래까지 꽉 채우고, 1·2·3등급 줄은 크게 */
+#app#app .card[class*=" g-"] .glist{grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important;gap:4px!important}
+#app#app .card[class*=" g-"] .glist .gi{height:auto!important;min-height:0!important}
+#app#app .card[class*=" g-"] .gtabs{height:40px!important}
+#app#app .card[class*=" g-"] .gtabs .gfix{height:40px!important;line-height:40px!important;font-size:19px!important;font-weight:800!important;display:block;text-align:center}
+#unforce{display:none;position:fixed;right:8px;bottom:8px;z-index:30;height:34px;padding:0 14px;border:0;border-radius:17px;background:#1f2937;color:#fff;font-size:13px;font-weight:800;box-shadow:0 2px 8px #0004}
+#bar .vt.spl{margin-left:auto!important;color:#2563eb}
+#app#app .card.cur[class*=" g-"]{box-shadow:0 0 0 2px #f3f4f6,0 0 0 5px #1d4ed8!important}
 </style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
