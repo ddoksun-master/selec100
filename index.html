@@ -787,7 +787,7 @@ function setForce(v){FORCE=v;try{sessionStorage.setItem('select-force',v?'1':'0'
 function layout(){
   const w=innerWidth,h=innerHeight;
   /* 키보드가 올라와 높이만 줄어든 경우에는 화면을 바꾸지 않음 */
-  if(edit!==null&&w===lastW)return;
+  {const ae=document.activeElement;if(edit!==null&&w===lastW&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return}
   lastW=w;
   /* 태블릿 화면 크기와 비교: 분할로 작아지면 결과만 (해상도 배율과 무관) */
   let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}
@@ -1293,7 +1293,7 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 <style id="grp-css">
 /* 연령대 스티커 */
 .stk{flex:none;display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:800;line-height:18px;white-space:nowrap;align-self:center}
-.stk.kid{background:#ffefcf;color:#9a5b00}.stk.teen{background:#d9f1fa;color:#0b6a8f}.stk.adult{background:#fbd9e6;color:#a11d4e}.stk.senior{background:#d9f2e2;color:#1c6b3a}
+.stk.kid{background:#ffefcf;color:#9a5b00}.stk.teen{background:#d9f1fa;color:#0b6a8f}.stk.adult{background:#d9f2e2;color:#1c6b3a}.stk.senior{background:#e8dcfa;color:#5b2fa3}
 @container (max-width:300px){.stk{margin-left:4px;padding:0 5px;font-size:10px;line-height:16px}}
 /* 유소년·어르신·11세 미만: 선택 없이 등급표만 */
 .gonly{flex:1;min-height:0}
@@ -1342,8 +1342,8 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 /* 연령대별 색: 측정자 구분 칸(머리줄)만 칠함 */
 #app#app .card.g-kid .head,#app#app .gnone.g-kid .ghead{background:#ffe7a8}
 #app#app .card.g-teen .head,#app#app .gnone.g-teen .ghead{background:#bfe6f5}
-#app#app .card.g-adult .head,#app#app .gnone.g-adult .ghead{background:#fbc6d8}
-#app#app .card.g-senior .head,#app#app .gnone.g-senior .ghead{background:#bfe8cd}
+#app#app .card.g-adult .head,#app#app .gnone.g-adult .ghead{background:#bfe8cd}
+#app#app .card.g-senior .head,#app#app .gnone.g-senior .ghead{background:#d9c9f5}
 #app#app:not(.solo) .card[class*=" g-"] .head{border-radius:10px;padding:0 8px!important;margin:0 0 8px!important;border-bottom:0!important}
 #app#app .gnone[class*=" g-"] .ghead{border-radius:10px;padding:8px 12px;align-items:center}
 #app#app .card[class*=" g-"] .head .stk{background:#fff;box-shadow:inset 0 0 0 1.5px currentColor}
@@ -1369,22 +1369,22 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 /* 카드 바탕: 머리줄 색보다 연한 같은 계열 */
 #app#app .card.g-kid,#app#app .gnone.g-kid{background:#fffbef}
 #app#app .card.g-teen,#app#app .gnone.g-teen{background:#f0f9fd}
-#app#app .card.g-adult,#app#app .gnone.g-adult{background:#fef3f7}
-#app#app .card.g-senior,#app#app .gnone.g-senior{background:#f0faf4}
+#app#app .card.g-adult,#app#app .gnone.g-adult{background:#f0faf4}
+#app#app .card.g-senior,#app#app .gnone.g-senior{background:#f6f1fd}
 #app#app .card.g-kid{border-color:#fffbef}
 #app#app .card.g-teen{border-color:#f0f9fd}
-#app#app .card.g-adult{border-color:#fef3f7}
-#app#app .card.g-senior{border-color:#f0faf4}
+#app#app .card.g-adult{border-color:#f0faf4}
+#app#app .card.g-senior{border-color:#f6f1fd}
 #app#app .card[class*=" g-"] .gi:not([style*="--soft"]),#app#app .gnone .gi:not([style*="--soft"]){background:#fff}
 /* 1·2·3등급 버튼·제목: 연령대 색(연하게) */
 #app#app .g-kid .gtabs button.on,#app#app .g-kid .gfix{background:#fff2cc!important;border-color:#f7e4ab!important;color:#8a5200!important}
 #app#app .g-teen .gtabs button.on,#app#app .g-teen .gfix{background:#dff1fa!important;border-color:#b9e3f3!important;color:#0b6a8f!important}
-#app#app .g-adult .gtabs button.on,#app#app .g-adult .gfix{background:#fddde9!important;border-color:#f7c4d6!important;color:#a11d4e!important}
-#app#app .g-senior .gtabs button.on,#app#app .g-senior .gfix{background:#dcf1e5!important;border-color:#b8e3c9!important;color:#1c6b3a!important}
+#app#app .g-adult .gtabs button.on,#app#app .g-adult .gfix{background:#dcf1e5!important;border-color:#b8e3c9!important;color:#1c6b3a!important}
+#app#app .g-senior .gtabs button.on,#app#app .g-senior .gfix{background:#e8dcfa!important;border-color:#cdb8f0!important;color:#5b2fa3!important}
 #app#app .g-kid .gtabs button:not(.on){border-color:#f7e4ab!important}
 #app#app .g-teen .gtabs button:not(.on){border-color:#b9e3f3!important}
-#app#app .g-adult .gtabs button:not(.on){border-color:#f7c4d6!important}
-#app#app .g-senior .gtabs button:not(.on){border-color:#b8e3c9!important}
+#app#app .g-adult .gtabs button:not(.on){border-color:#b8e3c9!important}
+#app#app .g-senior .gtabs button:not(.on){border-color:#cdb8f0!important}
 /* 쪽 표시: 동그라미 안에 숫자 */
 #app#app .dots{margin:-2px 0 -3px!important}
 #app#app .dots button{width:32px!important;height:24px!important}
