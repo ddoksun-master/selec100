@@ -779,6 +779,13 @@ input{height:48px;font-size:21px;padding:0 12px;border:2px solid #6b7280;border-
 #app#app#app #res .card:not(.compact):not(.cin-open){padding-bottom:calc(var(--cpb,0px) + 8px)!important}
 #app#app#app #res .card.cin-open{padding:8px!important;gap:0!important}
 #app#app#app #res .card.cin-open>.head{padding:0!important}
+/* 수정 키패드: 위 입력 칸 높게(가로·세로 공통) */
+#app#app#app .card.cin-open>.head input.hnm,#app#app#app .card.cin-open>.head .act.cls{height:64px!important}
+#app#app#app .card.cin-open .cin .r,#app#app#app .card.cin-open .cin .r>*{height:64px!important}
+#app#app#app .card.cin-open .cin .r output{font-size:22px!important}#app#app#app .card.cin-open .cin .sx{font-size:20px!important}
+#app#app#app .card.cin-open>.head input.hnm{font-size:20px!important}
+#app .ok.okprog,#res .ok.okprog,#modal .ok.okprog{color:#1f2937!important;border:1.5px solid #c5ccd6!important;background-color:#fff}
+#app .ok.okdone,#res .ok.okdone,#modal .ok.okdone{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
 </style>
 </head>
 <body>
@@ -865,14 +872,14 @@ function paintSide(){
   const open=$('app').classList.contains('solo'),tall=$('app').classList.contains('tall'),b=$('side');
   b.innerHTML=open?'<span>◀</span><span>열기</span>':'<span>닫기</span><span>'+(tall?'▼':'▶')+'</span>';
   b.setAttribute('aria-label',open?'결과 칸 열기 (7:3 보기)':'결과 칸 닫기 (전체 보기)')}
-function setPanel(v){S.panel=v;save();lastW=0;layout();render()}
+function setPanel(v){S.panel=v;save();lastW=0;layout();render();if(v&&window.PEND&&window.PEND.length){const L=window.PEND;window.PEND=[];L.forEach(no=>{const i=S.list.findIndex(x=>x.no===no),x=S.list[i];if(x&&!x.age&&!x.sex&&!x.name){S.cur=i;openInfo(i,true)}})}}
 let addArm=false,addT=0;
 /* 추가는 두 번 눌러서: 처음엔 '한 번 더', 3초 안에 다시 누르면 추가 */
 function askAdd(w){if(w==='top'){addArm=false;clearTimeout(addT);addPerson();return}if(addArm!==w){addArm=w;clearTimeout(addT);addT=setTimeout(()=>{addArm=false;render()},3000);render();return}addArm=false;clearTimeout(addT);addPerson()}
 let PREVCUR=0;function addPerson(ci,ii,quiet){PREVCUR=S.cur;const m=blank(S.list.some(m=>m.no===1)?2:1);if(typeof ci==='number')m.sel[ci]=ii;S.list.push(m);S.cur=S.list.length-1;step=firstOpen(m);commit();
   /* 전체 화면에서만 정보 창, 7:3·분할은 정보는 나중에 바로 종목 선택 */
   const a=$('app').classList;
-  if(quiet!==true&&a.contains('solo')&&!a.contains('only'))openInfo(S.cur,true)}
+  if(quiet!==true){if(a.contains('solo')&&!a.contains('only'))(window.PEND=window.PEND||[]).push(m.no);else openInfo(S.cur,true)}}
 function commit(){S.list.forEach(norm);save();render()}
 function chk(){const e=el('span','chk');e.setAttribute('role','img');e.setAttribute('aria-label','선택완료');
   e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.8l4 4L18.5 8"/></svg>';return e}
@@ -1158,17 +1165,22 @@ const state=new WeakMap();
 const res=document.getElementById('res'),app=document.getElementById('app');
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* 7:3·분할: 이름 옆 '만나이·성별'과 이름 두 번 누르기 → 그 카드 안에서 입력 */
-let CP=null;
+window.okPaint=function(b,m){try{const cats=catsOf(m)||[],all=m.sel.slice(0,cats.length).every(v=>v!==null);b.textContent=all?'선택완료':'선택중';b.classList.toggle('okdone',all);b.classList.toggle('okprog',!all);
+  if(all||!cats.length){b.style.background='';return}
+  const t=document.createElement('i'),n=cats.length,st=[];cats.forEach((c,i)=>{color(t,c);const mid=t.style.getPropertyValue('--mid')||'#cbd5e1',f=m.sel[i]!==null?'color-mix(in srgb,'+mid+' 30%,#fff)':'#fff',w=100/n,a=(i*w+(i?w*.22:0)).toFixed(2),z=((i+1)*w-(i<n-1?w*.22:0)).toFixed(2);st.push(f+' '+a+'%',f+' '+z+'%')});
+  b.style.background='linear-gradient(90deg,'+st.join(',')+')'}catch(e){}};
+let CP=null;const OPN={};const cpOf=m=>(CP&&CP.no===m.no)?CP:(OPN[m.no]||null);
+function closeOne(cp){const a=document.activeElement;if(a&&a.blur)a.blur();if(CP===cp)CP=null;if(cp)delete OPN[cp.no];commit()}
 function closeCin(){const a=document.activeElement;if(a&&a.blur)a.blur();CP=null;commit()}
 function cinPanel(m,cp){
   const name=cp.type==='name',d=mk('div','cin'+(name?' nm':'')),tp=mk('div','tp'),bd=mk('div','bd'),r=mk('div','r');
   d.onclick=e=>e.stopPropagation();
   const btnf=(c,t,fn)=>{const b=mk('button',c,t);b.type='button';b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.stopPropagation();fn()};return b};
   const msg=mk('span',null,name?'이름':'');
-  const xb=btnf('x','닫기',closeCin);xb.setAttribute('aria-label','닫기');
+  const xb=btnf('x','닫기',()=>closeOne(cp));xb.setAttribute('aria-label','닫기');
   let ni=null;
   if(!name){
-    ni=mk('input','gage nmi');ni.placeholder='이름';ni.maxLength=10;ni.autocomplete='off';ni.enterKeyHint='done';ni.value=cp.name==null?m.name:cp.name;cp.name=ni.value;ni.setAttribute('aria-label','이름');
+    ni=mk('input','gage nmi');ni.placeholder=m.name?'이름':title(m);ni.maxLength=10;ni.autocomplete='off';ni.enterKeyHint='done';ni.value=cp.name==null?m.name:cp.name;cp.name=ni.value;ni.setAttribute('aria-label','이름');
     ni.oninput=()=>cp.name=ni.value;
     ni.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ni.blur()}};
     ni.onfocus=()=>res.classList.add('cnaming');ni.onblur=()=>res.classList.remove('cnaming','csmall');
@@ -1177,7 +1189,7 @@ function cinPanel(m,cp){
   bd.append(r);d.append(tp,bd);
   if(name){
     const i=mk('input','gage');i.placeholder='이름 입력';i.maxLength=10;i.autocomplete='off';i.enterKeyHint='done';i.value=cp.name;i.setAttribute('aria-label','이름');
-    const send=()=>{m.name=cp.name.trim();closeCin()};
+    const send=()=>{m.name=cp.name.trim();closeOne(cp)};
     i.oninput=()=>cp.name=i.value;
     i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};
     /* 키보드가 올라와 좁아지면 입력 중인 카드만 보이게 */
@@ -1191,10 +1203,10 @@ function cinPanel(m,cp){
   ['1','2','3','4','5','6','7','8','9','0'].forEach(key);
   const bt=mk('div','bt');
   /* 지우기: 입력한 이름·만 나이·성별을 모두 지움 (완료를 눌러야 저장) */
-  bt.append(btnf('clr','지우기',()=>{cp.age='';cp.sex='';cp.name='';if(ni)ni.value='';sx.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});show()}),btnf('ok','완료',()=>{
+  bt.append(btnf('clr','지우기',()=>{cp.age='';cp.sex='';cp.name='';if(ni)ni.value='';sx.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});show()}),(()=>{const ob=btnf('ok','',()=>{
     const any=cp.age||cp.sex;
     if(any&&(!cp.age||!cp.sex)){out.classList.add('warn');out.classList.remove('empty');out.textContent=!cp.age?'만 나이를 눌러 주세요':'성별을 선택해 주세요';return}
-    Object.assign(m,{name:(cp.name||'').trim(),age:cp.age,sex:cp.sex});closeCin()}));
+    Object.assign(m,{name:(cp.name||'').trim(),age:cp.age,sex:cp.sex});closeOne(cp)});okPaint(ob,m);return ob})());
   bd.append(kg,bt);show();return d}
 function headLink(card,m,n){
   const who=card.querySelector('.head .who'),del=card.querySelector('.head .del');if(!who||!del)return;
@@ -1210,7 +1222,7 @@ function headLink(card,m,n){
 window.openInfo=function(n,isNew){
   const a=app.classList;
   if(a.contains('solo')&&!a.contains('only')){CP=null;openForm(n,isNew);return}
-  const p=S.list[n];CP={no:p.no,type:'age',age:p.age||'',sex:p.sex||'',name:p.name||''};S.cur=n;render();decorate()};
+  const p=S.list[n];if(isNew&&CP&&CP.no!==p.no){const q=S.list.find(x=>x.no===CP.no);if(q&&!q.age&&!q.sex&&!q.name)OPN[CP.no]=CP}CP={no:p.no,type:'age',age:p.age||'',sex:p.sex||'',name:p.name||''};S.cur=n;render();decorate()};
 /* 이름 입력 중에는 키보드로 높이가 바뀌어도 다시 그리지 않음 (입력창 유지) */
 const typing=()=>!!(document.activeElement&&document.activeElement.classList.contains('gage'))&&innerWidth===lastW;
 const layout0=layout,render0=render;
@@ -1310,9 +1322,9 @@ function decorate(){
   res.querySelectorAll('.slot>.card').forEach(card=>{
     const m=S.list[[...res.querySelectorAll('.card')].indexOf(card)+(typeof INL!=='undefined'&&INL&&INL.n<=[...res.querySelectorAll('.card')].indexOf(card)?1:0)],rows=card.querySelector(':scope>.rows');
     if(!m||card.dataset.dec)return;
-    card.dataset.dec=1;headLink(card,m);if(CP&&CP.no===m.no){const hd=card.querySelector(':scope>.head'),dl=hd&&hd.querySelector('.act.del'),cl=hd&&hd.querySelector('.clink');if(dl){card.classList.add('cin-open');if(cl)cl.style.display='none';dl.classList.remove('arm');dl.classList.add('cls');dl.textContent='닫기';dl.setAttribute('aria-label','닫기');dl.onclick=e=>{e.stopPropagation();closeCin()};setTimeout(()=>{const ni=card.querySelector('.cin .tp .nmi');if(ni&&!hd.contains(ni)){hd.insertBefore(ni,dl);ni.classList.add('hnm')}},0)}}
+    card.dataset.dec=1;headLink(card,m);if(cpOf(m)){const hd=card.querySelector(':scope>.head'),dl=hd&&hd.querySelector('.act.del'),cl=hd&&hd.querySelector('.clink');if(dl){card.classList.add('cin-open');if(cl)cl.style.display='none';dl.classList.remove('arm');dl.classList.add('cls');dl.textContent='닫기';dl.setAttribute('aria-label','닫기');dl.onclick=e=>{e.stopPropagation();closeCin()};setTimeout(()=>{const ni=card.querySelector('.cin .tp .nmi');if(ni&&!hd.contains(ni)){hd.insertBefore(ni,dl);ni.classList.add('hnm')}},0)}}
     if(!rows)return;
-    const cp=CP&&CP.no===m.no?CP:null,head=card.querySelector(':scope>.head');
+    const cp=cpOf(m),head=card.querySelector(':scope>.head');
     if(!state.has(m))state.set(m,{p:0,g:0});
     if(S.list.length===1&&!(CP&&CP.no===m.no)&&app.classList.contains('only')&&(!done(m)||EDIT[m.no]!==undefined))return;
     if(window.ONEPAGE&&S.list.length===1){
@@ -1405,10 +1417,10 @@ function nxKeypad(m){
   '123456789'.split('').forEach(n=>kg.append(bt('',n,()=>{cp.age=cp.age.length>=2?n:(cp.age+n).replace(/^0+/,'');show()})));
   kg.append(bt('clr','지우기',()=>{cp.age='';cp.sex='';cp.name='';const ni=res.querySelector('.nmi');if(ni)ni.value='';sx.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});show()}));
   kg.append(bt('',  '0',()=>{cp.age=cp.age.length>=2?'0':(cp.age+'0').replace(/^0+/,'');show()}));
-  kg.append(bt('ok','완료',()=>{const any=cp.age||cp.sex;
+  kg.append(bt('ok',m.sel.every(v=>v!==null)?'선택완료':'선택중',()=>{const any=cp.age||cp.sex;
     if(any&&(!cp.age||!cp.sex)){out.classList.add('warn');out.classList.remove('empty');out.textContent=!cp.age?'만 나이를 눌러 주세요':'성별을 선택해 주세요';return}
     Object.assign(m,{name:(cp.name||'').trim(),age:cp.age,sex:cp.sex});closeCin()}));
-  body.append(r,kg);show();return body}
+  okPaint(kg.lastChild,m);body.append(r,kg);show();return body}
 function nx(){
   if(!app.classList.contains('only')||!S.list.length)return;
   if(!app.classList.contains('float')&&res.clientWidth>140&&(app.classList.contains('pop')||res.clientWidth<res.clientHeight*1.3))return;
@@ -1421,7 +1433,7 @@ function nx(){
   const head=mk('div','nh');
   if(CP&&CP.no===m.no){
     head.classList.add('kp');
-    const ni=mk('input','gage nmi');ni.placeholder='이름';ni.maxLength=10;ni.autocomplete='off';ni.enterKeyHint='done';ni.value=CP.name==null?m.name:CP.name;CP.name=ni.value;ni.setAttribute('aria-label','이름');
+    const ni=mk('input','gage nmi');ni.placeholder=m.name?'이름':title(m);ni.maxLength=10;ni.autocomplete='off';ni.enterKeyHint='done';ni.value=CP.name==null?m.name:CP.name;CP.name=ni.value;ni.setAttribute('aria-label','이름');
     ni.oninput=()=>CP.name=ni.value;ni.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ni.blur()}};
     const x=mk('button','nx-close','닫기');x.type='button';x.onclick=e=>{e.stopPropagation();closeCin()};
     head.append(ni,x);root.append(head,nxKeypad(m));
@@ -1494,6 +1506,9 @@ function nx(){
 decorate();
 render();
 })();
+</script>
+<script id="ok-label">
+(function(){const of=openForm;openForm=function(n,isNew){const r=of.apply(this,arguments);try{const p=S.list[n];document.querySelectorAll('#modal .ok').forEach(b=>{if(/완료|선택중/.test(b.textContent)&&p&&window.okPaint)okPaint(b,p)})}catch(e){}return r}})();
 </script>
 <script id="ok-fix">
 /* 폼 전송이 막힌 화면(파일 미리보기 등)에서도 '완료'가 동작하도록 직접 처리 */
