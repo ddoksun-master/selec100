@@ -793,7 +793,7 @@ function layout(){
   let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}
   /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
   const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
-  const FP=/[?&#]pop\b/.test(location.search+location.hash),float=w<rw*.9&&h<rh*.9;
+  const FP=/[?&#]pop\b/.test(location.search+location.hash),float=w<rw*.78&&h<rh*.85;
   const only=FORCE||FP||float||h<rh*.8||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
   const pop=FP||(only&&h<rh*.9&&w<rw*.9);
   try{localStorage.removeItem('select-ref')}catch(e){}
