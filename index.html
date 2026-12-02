@@ -790,7 +790,12 @@ function layout(){
   {const ae=document.activeElement;if(edit!==null&&w===lastW&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return}
   lastW=w;
   /* 태블릿 화면 크기와 비교: 분할로 작아지면 결과만 (해상도 배율과 무관) */
-  let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}
+  let sc=[screen.width,screen.height],sim=false;try{if(window.parent!==window&&parent.SIMSCREEN){sc=parent.SIMSCREEN;sim=true}}catch(e){}
+  /* 플로팅 창에서는 screen 값이 창 크기로 보고되는 기기가 있어서, 지금까지 본 가장 큰 크기를 기준 화면으로 기억 */
+  if(!sim){let R=[0,0];try{R=JSON.parse(localStorage.getItem('select-ref')||'[0,0]')}catch(e){}
+    const L=Math.max(R[0]||0,screen.width,screen.height,w,h),Sh=Math.max(R[1]||0,Math.min(screen.width,screen.height),Math.min(w,h));
+    if(L!==R[0]||Sh!==R[1]){try{localStorage.setItem('select-ref',JSON.stringify([L,Sh]))}catch(e){}}
+    sc=w>=h?[L,Sh]:[Sh,L]}
   /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
   const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
   const FP=/[?&#]pop\b/.test(location.search+location.hash),float=w<rw*.9&&h<rh*.9;
