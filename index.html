@@ -612,8 +612,8 @@ function fsToggle(){(fsOn()?document.exitFullscreen():document.documentElement.r
 function fsRequest(){document.documentElement.requestFullscreen().catch(()=>{})}
 /* 처음부터 전체화면: 브라우저는 터치 없이 전체화면을 허용하지 않으므로, 화면을 처음 누르는 순간 전체화면으로 바꿈.
    분할 화면(결과만 보기)에서는 하지 않음 */
-let FS_WANT=false,wasOnly=false;
-/* 자동 전체화면 없음: 설치(홈 화면 추가)한 앱으로 열면 주소창 없이 열림 */
+let FS_WANT=true,wasOnly=false;
+document.addEventListener('pointerdown',()=>{if(FS_WANT&&fsOk()&&!fsOn())fsRequest()},true);
 function paintSide(){
   const open=$('app').classList.contains('solo'),tall=$('app').classList.contains('tall'),b=$('side');
   b.innerHTML=open?'<span>◀</span><span>열기</span>':'<span>닫기</span><span>'+(tall?'▼':'▶')+'</span>';
@@ -799,11 +799,15 @@ function layout(){
   try{localStorage.removeItem('select-ref')}catch(e){}
   if(/dbg/.test(location.search+location.hash)){let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none';document.body.append(d)}
     d.textContent='창 '+w+'x'+h+' / screen '+screen.width+'x'+screen.height+' / avail '+screen.availWidth+'x'+screen.availHeight+' / dpr '+devicePixelRatio+' / '+(only?'분할':'전체')}
+  {const q=location.search+location.hash;try{if(/nodbg/.test(q))localStorage.removeItem('select-dbg');else if(/dbg/.test(q))localStorage.setItem('select-dbg','1')}catch(e){}}
+  let DBG=false;try{DBG=localStorage.getItem('select-dbg')==='1'}catch(e){}
+  {let d=document.getElementById('dbg');if(DBG){if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none';document.body.append(d)}
+    d.textContent='창 '+w+'x'+h+' / screen '+screen.width+'x'+screen.height+' / avail '+screen.availWidth+'x'+screen.availHeight+' / 기준 '+sc[0]+'x'+sc[1]+' / dpr '+devicePixelRatio+' / '+(only?'분할':'전체')}else if(d)d.remove()}
   a.className=only?'only '+(w>=h*.85?'wide':'')+(pop?' pop':''):(h>w?'tall ':'')+(S.panel?'':'solo');
   if(only&&edit!==null)closeForm();
   {const u=$('unforce');if(u)u.style.display=(FORCE&&only)?'block':'none'}
   /* 분할을 풀고 다시 커지면, 다음 터치에서 전체화면 */
-  wasOnly=only;
+  if(!only&&wasOnly)FS_WANT=true;wasOnly=only;
 }
 addEventListener('resize',()=>{layout();if(INL&&INL.el&&INL.el.contains(document.activeElement))return;render()});
 addEventListener('storage',e=>{if(e.key===KEY&&edit===null){S=load();lastW=0;layout();render()}});
@@ -1430,6 +1434,6 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 #bar .vt.spl{margin-left:auto!important;color:#2563eb}
 #app#app .card.cur[class*=" g-"]{box-shadow:0 0 0 2px #f3f4f6,0 0 0 5px #1d4ed8!important}
 </style>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
