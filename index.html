@@ -797,7 +797,9 @@ function layout(){
   const only=FORCE||FP||float||h<rh*.8||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
   const pop=FP||(only&&h<rh*.9&&w<rw*.9);
   try{localStorage.removeItem('select-ref')}catch(e){}
-  if(/dbg/.test(location.search+location.hash)){let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none';document.body.append(d)}
+  {const q=location.search+location.hash;try{if(/nodbg/.test(q))localStorage.removeItem('select-dbg');else if(/dbg/.test(q))localStorage.setItem('select-dbg','1')}catch(e){}}
+  let DBG=false;try{DBG=localStorage.getItem('select-dbg')==='1'}catch(e){}
+  if(DBG){let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none';document.body.append(d)}
     d.textContent='창 '+w+'x'+h+' / screen '+screen.width+'x'+screen.height+' / avail '+screen.availWidth+'x'+screen.availHeight+' / dpr '+devicePixelRatio+' / '+(only?'분할':'전체')}
   a.className=only?'only '+(w>=h*.85?'wide':'')+(pop?' pop':''):(h>w?'tall ':'')+(S.panel?'':'solo');
   if(only&&edit!==null)closeForm();
@@ -1430,6 +1432,6 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 #bar .vt.spl{margin-left:auto!important;color:#2563eb}
 #app#app .card.cur[class*=" g-"]{box-shadow:0 0 0 2px #f3f4f6,0 0 0 5px #1d4ed8!important}
 </style>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script>
 </body>
 </html>
