@@ -1435,5 +1435,15 @@ window.inlBox=function(){const box=inl0(),a=box.querySelector('.ag2'),k=document
 #app#app .card.cur[class*=" g-"]{box-shadow:0 0 0 2px #f3f4f6,0 0 0 5px #1d4ed8!important}
 </style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+/* 창 크기 감시: 플로팅/전체화면 전환 때 resize 신호가 안 오거나 늦게 와도 0.4초마다 크기를 확인해 화면을 다시 맞춤 */
+(function(){let pw=innerWidth,ph=innerHeight;
+function chk(){const w=innerWidth,h=innerHeight;if(w===pw&&h===ph)return;pw=w;ph=h;try{layout();render()}catch(e){}}
+const later=()=>{chk();setTimeout(chk,150);setTimeout(chk,500);setTimeout(chk,1200)};
+setInterval(chk,400);
+document.addEventListener('fullscreenchange',later);document.addEventListener('visibilitychange',later);
+addEventListener('focus',later);addEventListener('orientationchange',later);addEventListener('resize',later);
+if(window.visualViewport)visualViewport.addEventListener('resize',later);})();
+</script>
 </body>
 </html>
