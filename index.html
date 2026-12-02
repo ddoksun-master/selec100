@@ -973,7 +973,7 @@ function buildCols(){$('cols').textContent='';CATS.forEach((c,ci)=>{
   c.items.forEach((it,ii)=>{
     const b=btn('item',null,()=>{let p=S.list[S.cur];
       /* 측정자 없이 종목부터 누르면: 추가 창 없이 1번 측정자를 만들고 누른 종목을 골라 둠 */
-      if(!p){addPerson(ci,ii,true);p=S.list[S.cur];step=ci;render()}
+      if(!p){addPerson(ci,ii);p=S.list[S.cur];step=ci;render()}
       else if(p.sel[ci]===ii){p.sel[ci]=null;step=ci;commit();return}
       else{const was=done(p);p.sel[ci]=ii;commit();if(!was&&done(p))showDone(p)}
       pop(b);
