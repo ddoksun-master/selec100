@@ -535,7 +535,7 @@ input{height:48px;font-size:21px;padding:0 12px;border:2px solid #6b7280;border-
 </style>
 </head>
 <body>
-<button id="unforce" type="button" onclick="setForce(false)">전체화면</button><div id="app">
+<button id="unforce" type="button" onclick="goMain()">전체화면</button><div id="app">
  <main id="pick"><div id="bar"><div id="tabs" style="display:contents"></div></div><div id="folder"><div id="steps"></div><div id="cols"></div></div><div id="foot"><p id="note"><span>※ 종목별 난이도는 인증등급 평가와 무관합니다. 자신의 운동수행능력에 맞춰 선택 바랍니다.</span></p></div></main>
  <aside id="res" aria-live="polite"></aside>
  <button type="button" id="side"></button>
@@ -653,7 +653,7 @@ function render(){
   const osw=bar.querySelector('.sw');if(osw)osw.remove();
   
   tabs.append(btn('vt',VIEW==='tabs'?'모아보기':'설명추가',()=>{VIEW=VIEW==='tabs'?'min':'tabs';S.view=VIEW;commit()}));
-  tabs.append(btn('vt spl','분할화면',()=>setForce(true)));
+  tabs.append(btn('vt spl','분할화면',openCard));
   paintSide();
   const st=$('steps');st.textContent='';
   CATS.forEach((c,i)=>{const b=btn('step'+(i===step?' on':''),null,()=>{step=i;render()});color(b,c);
@@ -783,6 +783,10 @@ $('del').onclick=()=>{closeForm();commit()};
 /* 전체화면: 선택+결과 / 작게 줄이면: 결과만 */
 /* 분할화면 고정: 창 크기와 상관없이 결과 칸(분할 화면)만 보임. 되돌리기 버튼으로 해제 */
 let FORCE=false;try{FORCE=sessionStorage.getItem('select-force')==='1'}catch(e){}
+/* 분할화면 = 카드 페이지(?pop)를 새 창으로 엶. 카드 페이지는 창 크기와 상관없이 항상 카드만 */
+const BASE=location.pathname;
+function openCard(){location.href=BASE+'?pop'}
+function goMain(){location.href=BASE}
 function setForce(v){FORCE=v;try{sessionStorage.setItem('select-force',v?'1':'0')}catch(e){}if(v){try{resizeTo(Math.round(screen.width*.45),Math.round(screen.height*.85))}catch(e){}}lastW=0;layout();render()}
 function layout(){
   const w=innerWidth,h=innerHeight;
@@ -794,8 +798,8 @@ function layout(){
   /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
   const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
   const FP=/[?&#]pop\b/.test(location.search+location.hash),float=w<rw*.78&&h<rh*.85;
-  const only=FORCE||FP||float||h<rh*.8||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
-  const pop=FP||(only&&h<rh*.9&&w<rw*.9);
+  const only=FP||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
+  const pop=FP;
   try{localStorage.removeItem('select-ref')}catch(e){}
   if(/dbg/.test(location.search+location.hash)){let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none';document.body.append(d)}
     d.textContent='창 '+w+'x'+h+' / screen '+screen.width+'x'+screen.height+' / avail '+screen.availWidth+'x'+screen.availHeight+' / dpr '+devicePixelRatio+' / '+(only?'분할':'전체')}
@@ -805,7 +809,7 @@ function layout(){
     d.textContent='창 '+w+'x'+h+' / screen '+screen.width+'x'+screen.height+' / avail '+screen.availWidth+'x'+screen.availHeight+' / 기준 '+sc[0]+'x'+sc[1]+' / dpr '+devicePixelRatio+' / '+(only?'분할':'전체')}else if(d)d.remove()}
   a.className=only?'only '+(w>=h*.85?'wide':'')+(pop?' pop':''):(h>w?'tall ':'')+(S.panel?'':'solo');
   if(only&&edit!==null)closeForm();
-  {const u=$('unforce');if(u)u.style.display=(FORCE&&only)?'block':'none'}
+  {const u=$('unforce');if(u)u.style.display=FP?'block':'none'}
   /* 분할을 풀고 다시 커지면, 다음 터치에서 전체화면 */
   wasOnly=only;
 }
