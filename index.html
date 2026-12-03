@@ -1811,6 +1811,11 @@ html.r16frozen #app #res,html.r16frozen #app #res *{animation-play-state:running
 #app#app#app .card.cin-open .cin .kg button{height:100%!important;min-height:64px;font-size:34px!important}
 #app#app#app .card.c-nm .dots,#app#app#app .card.c-nm .r15dots{display:none!important}
 #app#app#app .r15dots[data-ed="1"]{font-size:15px;font-weight:800;color:#1d4ed8;white-space:nowrap}
+#app#app#app #res .card.cin-open>.head .act.del.cls{display:inline-flex!important;flex:none!important;width:auto!important;margin-left:8px!important;padding:0 6px!important;border:0!important;background:transparent!important;color:#dc2626!important;font-size:15px!important;font-weight:800!important}
+#app#app#app .r15dots[data-ed="1"]{font-size:16px!important;font-weight:700!important}
+#app#app#app .card .head .act.del,#app#app#app #res .card.cin-open>.head .act.del.cls{font-size:16px!important;font-weight:900!important;color:#b91c1c!important}
+@container (max-width:300px){#app#app#app .r15dots[data-ed="1"],#app#app#app .card .head .act.del,#app#app#app #res .card.cin-open>.head .act.del.cls{font-size:13px!important}}
+@container (max-width:230px){#app#app#app .r15dots[data-ed="1"],#app#app#app .card .head .act.del,#app#app#app #res .card.cin-open>.head .act.del.cls{font-size:11px!important}}
 </style>
 <script id="r15-js">
 (function(){
@@ -1832,6 +1837,8 @@ const l0=layout;layout=function(){const r=l0.apply(this,arguments);
   /* 3:7 세로버전(가로로 긴 좁은 창): 결과카드 2칸 기준(카드 왼쪽 · + 추가 오른쪽) */
   try{let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}if(window.__SIMR)sc=[innerWidth/window.__SIMR,innerHeight];
     app.classList.toggle('r37',app.classList.contains('only')&&app.classList.contains('wide')&&innerWidth*innerHeight/(sc[0]*sc[1])<.4)}catch(e){}
+  /* 창을 줄여 카드만 보이는 화면이 되면 선택완료 안내는 닫고, 열려 있으면 크기에 맞게 다시 맞춤 */
+  try{if(app.classList.contains('only'))o.classList.remove('open','after');else if(o.classList.contains('open'))setTimeout(geom,0)}catch(e){}
   return r};
 /* 7:3(카드 열림) 화면에서도 카드에서 바로 수정할 수 있게: 분할카드와 같은 모양 */
 const FPL0=window.FPL;window.FPL=function(){const a=app.classList;return FPL0.apply(this,arguments)||(!a.contains('solo')&&!a.contains('float'))};
@@ -1880,7 +1887,7 @@ function post(){
   document.querySelectorAll('.act.del:not(.cls)').forEach(b=>{if(b.disabled)return;
     const i=b.closest('#bar')?bb.indexOf(b):cc.indexOf(b),q=S.list[b.closest('#bar')?i:(S.list.length===cc.length?i:S.cur)];
     st(b,(b.classList.contains('arm')||none(q))?'삭제':'측정완료');
-    if(!b.closest('#bar'))b.style.setProperty('margin-left','auto','important')});
+    if(!b.closest('#bar'))b.style.setProperty('margin-left','8px','important')});
   const cm=m;
   document.querySelectorAll('#res .act.del.cls').forEach(b=>{if(b.disabled)return;st(b,(typeof armed!=='undefined'&&cm&&armed===cm.no)?'삭제':'측정완료');b.setAttribute('aria-label','측정완료')});
   document.querySelectorAll('#res .card').forEach(card=>{
@@ -1890,14 +1897,14 @@ function post(){
     if(!d){d=document.createElement('span');d.className='r15dots';d.innerHTML='<i></i><i></i>';d.onclick=e=>{e.stopPropagation();go(Number(e.target.dataset.p)||(card.classList.contains('cin-open')?1:2),card)};d.children[0].dataset.p=1;d.children[1].dataset.p=2}
     {const fixed=pg===1&&ageSet(card);if(fixed!==(d.dataset.ed==='1')){d.dataset.ed=fixed?'1':'0';d.innerHTML=fixed?'수정':'<i></i><i></i>';if(!fixed){d.children[0].dataset.p=1;d.children[1].dataset.p=2}}}
     const anchor=pg===2?hd.querySelector('input.nmi'):(hd.querySelector('.act.del:not(.cls)')||hd.querySelector('.who'));
-    if(anchor&&anchor.nextElementSibling!==d)anchor.after(d);
+    {const dl=hd.querySelector('.act.del');if(dl){if(dl.previousElementSibling!==d)dl.before(d)}else if(anchor&&anchor.nextElementSibling!==d)anchor.after(d)}
     d.classList.toggle('p2',pg===2);[...d.children].forEach((i,k)=>i.classList.toggle('on',k+1===pg));
     /* 슬라이드 버튼은 '여' 버튼 폭·위치(오른쪽 끝)에 맞춤, 2페이지 이름칸은 '남' 버튼 끝까지 */
     if(pg===2){const ni=hd.querySelector('input.nmi'),sx=card.querySelectorAll('.cin .r .sx');
       if(ni&&sx.length>=2){const a=sx[0].getBoundingClientRect(),b=sx[1].getBoundingClientRect(),il=ni.getBoundingClientRect().left,hw=hd.getBoundingClientRect().width;
         if(b.width>0&&hw>0){ratio=b.width/hw;ni.style.setProperty('flex','none','important');ni.style.setProperty('width',Math.max(60,a.right-il)+'px','important');
-          d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','0','important')}}}
-    else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','0','important')}
+          d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}}}
+    else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}
     if(card.classList.contains('cur')||S.list.length===1){
       if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+(pg>lastPage?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
       lastPage=pg}
