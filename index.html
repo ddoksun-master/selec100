@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>셀렉</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#6d4fb8">
+<meta name="theme-color" content="#e8f2fb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
@@ -751,7 +751,6 @@ input{height:48px;font-size:21px;padding:0 12px;border:2px solid #6b7280;border-
 @container nx (max-width:140px){#res.nxr .nc .tx .sx2{display:none}#res.nxr .nc .dqw{flex-direction:column}}
 /* 분할화면(버튼): 카드가 아래 여백까지 채움 */
 #app#app.only.pop:not(.float) #res{padding-bottom:12px!important}
-#app#app.only.pop:not(.float):not(.tall) #cards.half>.slot{flex:1 1 auto!important;height:auto!important;max-height:none!important}
 #res.nxr .nt{background:#e5e7eb!important;border-color:#d1d5db!important;color:#6b7280!important}
 #res.nxr .nt.on{background:#111827!important;border-color:#111827!important;color:#fff!important}
 #res.nxr .bx2 .hd2{color:#111827!important}
@@ -787,6 +786,13 @@ input{height:48px;font-size:21px;padding:0 12px;border:2px solid #6b7280;border-
 #app .ok.okprog,#res .ok.okprog,#modal .ok.okprog{color:#1f2937!important;border:1.5px solid #c5ccd6!important;background-color:#fff}
 #app .ok.okdone,#res .ok.okdone,#modal .ok.okdone{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
 #app .ok.okre,#res .ok.okre,#modal .ok.okre{background:#f97316!important;color:#fff!important;border-color:#f97316!important}
+/* 라운드13: 연한 파랑 바탕(화면 전체 하나의 그라데이션) · 진한 파랑 버튼 · 분할카드 너비 */
+html,body{background:linear-gradient(180deg,#fdfefe 0%,#eef6fc 60%,#e8f2fb 100%) fixed!important;min-height:100%}
+#app#app#app #res,#app#app#app.only.part #pick{background:transparent!important}
+#app#app#app #bar .vt.spl,#popbar button{background:#1e3a8a!important}
+#app#app#app #res .card.cur{box-shadow:0 0 0 2px #eef6fc,0 0 0 5px #1d4ed8!important}
+#app#app.only.pop:not(.float):not(.tall) #cards{width:359px!important;max-width:359px!important;align-self:flex-start!important}
+#app#app.only.pop.tall:not(.float) #cards>.slot{max-width:364px!important;flex:0 0 364px!important}
 </style>
 </head>
 <body>
@@ -880,7 +886,7 @@ function askAdd(w){if(w==='top'){addArm=false;clearTimeout(addT);addPerson();ret
 let PREVCUR=0;function addPerson(ci,ii,quiet){PREVCUR=S.cur;const m=blank(S.list.some(m=>m.no===1)?2:1);if(typeof ci==='number')m.sel[ci]=ii;S.list.push(m);S.cur=S.list.length-1;step=firstOpen(m);commit();
   /* 전체 화면에서만 정보 창, 7:3·분할은 정보는 나중에 바로 종목 선택 */
   const a=$('app').classList;
-  if(quiet!==true){if(a.contains('solo')&&!a.contains('only'))(window.PEND=window.PEND||[]).push(m.no);else openInfo(S.cur,true)}}
+  if(quiet!==true){if(a.contains('solo')&&!a.contains('only'))(window.PEND=window.PEND||[]).push(m.no);else if(a.contains('pop')&&!a.contains('float')){}else openInfo(S.cur,true)}}
 function commit(){S.list.forEach(norm);save();render()}
 function chk(){const e=el('span','chk');e.setAttribute('role','img');e.setAttribute('aria-label','선택완료');
   e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.8l4 4L18.5 8"/></svg>';return e}
@@ -941,7 +947,7 @@ function render(){
   cards.classList.toggle('half',S.list.length===1&&!$('app').classList.contains('float')&&!(ONLY&&(!done(CUR)||EDIT[CUR.no]!==undefined)));
   S.list.forEach((m,n)=>{
     if(INL&&INL.n===n)return;
-    const only=ONLY,compact=busy&&n!==S.cur;
+    const only=ONLY,FPK=$('app').classList.contains('pop')&&!$('app').classList.contains('float'),compact=busy&&n!==S.cur;
     const slot=el('div','slot'+(compact?' mini-slot':'')),card=el('div','card'+(n===S.cur?' cur':'')+(compact?' compact':'')+(GL[grpOf(m)]?' g-'+grpOf(m):''));
     card.onclick=()=>pickPerson(n);
     const head=el('div','head'),on=armed===m.no;
@@ -954,19 +960,19 @@ function render(){
     const rows=el('div','rows');card.append(rows);
     catsOf(m).forEach((c,i)=>{const r=el('div','row');color(r,c);
       r.append(el('i',null,c.tag));
-      if(only&&(m.sel[i]===null||EDIT[m.no]===i)){
+      if((only||FPK)&&(m.sel[i]===null||EDIT[m.no]===i)){
         r.classList.add('pick');const o=el('div','opts');
-        c.items.forEach((it,ii)=>{const b=btn('opt'+(m.sel[i]===ii?' on':''),(!WIDE&&SHORT[it.name])||it.alt||it.name,e=>{e.stopPropagation();const was=done(m);m.sel[i]=ii;delete EDIT[m.no];S.cur=n;JUST=m.no+':'+i;commit();JUST=null});color(b,c);o.append(b)});
+        c.items.forEach((it,ii)=>{const b=btn('opt'+(m.sel[i]===ii?' on':''),(!WIDE&&SHORT[it.name])||it.alt||it.name,e=>{e.stopPropagation();const was=done(m);m.sel[i]=ii;delete EDIT[m.no];S.cur=n;JUST=m.no+':'+i;commit();JUST=null;if(FPK&&!was&&done(m)&&!m.age&&!m.sex&&!m.name)openInfo(n,true)});color(b,c);o.append(b)});
         r.append(o)}
       else{r.append(el('strong',null,m.sel[i]===null?'—':c.items[m.sel[i]].name));
-        if(only)r.append(btn('act fix','수정',e=>{e.stopPropagation();EDIT[m.no]=i;S.cur=n;render()}))}
+        if(only||FPK)r.append(btn('act fix','수정',e=>{e.stopPropagation();EDIT[m.no]=i;S.cur=n;render()}))}
       if(JUST===m.no+':'+i)r.classList.add('pop');
       /* 7:3: 결과 줄을 누르면 왼쪽 선택칸이 그 종목으로 */
-      if(!only){r.classList.add('go');r.style.touchAction='manipulation';r.onclick=e=>{e.stopPropagation();rowTap(n,i)}}
+      if(!only&&!FPK){r.classList.add('go');r.style.touchAction='manipulation';r.onclick=e=>{e.stopPropagation();rowTap(n,i)}}
       rows.append(r)});
     slot.append(card);cards.append(slot)});
   if(INL)res.append(INL.el&&INL.el.isConnected===false&&INL.el.dataset.n==String(INL.n)?INL.el:(INL.el=inlBox(),INL.el.dataset.n=String(INL.n),INL.el));
-  else if(S.list.length<2&&!$('app').classList.contains('pop')){const ab=btn('add small'+(addArm==='small'?' arm':''),addArm==='small'?'한 번 더':'+ 추가',()=>askAdd('small'));if(cards.classList.contains('half')){ab.classList.add('cadd');const t=el('span','t',ab.textContent);ab.textContent='';ab.append(t);cards.append(ab)}else res.append(ab)}
+  else if(S.list.length<2&&!($('app').classList.contains('pop')&&$('app').classList.contains('float'))){const ab=btn('add small'+(addArm==='small'?' arm':''),addArm==='small'?'한 번 더':'+ 추가',()=>askAdd('small'));if(cards.classList.contains('half')){ab.classList.add('cadd');const t=el('span','t',ab.textContent);ab.textContent='';ab.append(t);cards.append(ab)}else res.append(ab)}
   back();
 }
 function buildCols(){$('cols').textContent='';CATS.forEach((c,ci)=>{
@@ -1990,6 +1996,14 @@ new MutationObserver(all).observe(document.getElementById('app'),{childList:true
 new MutationObserver(all).observe(document.getElementById('app'),{attributes:true,attributeFilter:['class','data-view','data-set']});
 addEventListener('resize',all);all();setTimeout(all,300);
 })();
+</script>
+<script id="fs-tap">
+/* 아무 곳이나 누르면 전체화면 (브라우저·홈화면 앱 공통, 이미 전체화면이면 무시) */
+(function(){const d=document,el=d.documentElement;
+const go=()=>{if(d.fullscreenElement||d.webkitFullscreenElement)return;if(window.matchMedia&&matchMedia('(display-mode: fullscreen)').matches&&!window.SIMSCREEN)return;
+  if(window.self!==window.top)return;
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)try{const p=f.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+d.addEventListener('pointerdown',go,{capture:true,passive:true});d.addEventListener('touchend',go,{capture:true,passive:true});d.addEventListener('click',go,{capture:true,passive:true})})();
 </script>
 </body>
 </html>
