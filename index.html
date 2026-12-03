@@ -795,10 +795,20 @@ html,body{background:linear-gradient(180deg,#fdfefe 0%,#eef6fc 60%,#e8f2fb 100%)
 #app#app.only.pop:not(.float):not(.tall) #res .card{width:calc(30vw - 25px)!important;min-width:0!important;max-width:none!important}
 #app#app.only.pop.tall:not(.float) #cards>.slot{max-width:calc(50vw - 36px)!important;flex:0 0 calc(50vw - 36px)!important}
 #app#app#app.tall #res{box-shadow:none!important}
+/* 가로: 분할화면(전체) · 전체화면(분할) 버튼 같은 자리 */
+#app:not(.tall):not(.solo):not(.only) #bar .vt.spl{position:fixed!important;top:10px!important;right:calc(30vw + 47px)!important;margin:0!important;z-index:40}
+body:has(#app.pop:not(.tall):not(.float)) #popbar{top:10px!important;right:calc(30vw + 47px)!important;left:auto!important}
+#popbar .padd{height:32px;padding:0 12px;border:1.5px solid #1e3a8a;border-radius:8px;background:#fff;color:#1e3a8a;font-size:13px;font-weight:800}
+#popbar.inadd .pfull{width:88px}
+#res #cards>.slot.fpempty{flex:1 1 0;visibility:hidden}
+/* 세로: 분할화면(전체)·전체화면(분할) 버튼을 맨 아래 오른쪽 같은 자리에 */
+#app#app#app.tall:not(.solo):not(.float) #res{padding-bottom:52px!important}
+#app.tall:not(.solo):not(.only) #bar .vt.spl{position:fixed!important;right:12px!important;bottom:10px!important;top:auto!important;left:auto!important;margin:0!important;z-index:40}
+body:has(#app.pop.tall:not(.float)) #popbar{right:12px!important;bottom:10px!important;top:auto!important;left:auto!important}
 </style>
 </head>
 <body>
-<div id="popbar"><button type="button" onclick="goMain()">전체화면</button></div><div id="app">
+<div id="popbar"><button type="button" class="padd" onclick="askAdd('top')">+ 추가</button><button type="button" class="pfull" onclick="goMain()">전체화면</button></div><div id="app">
  <main id="pick"><div id="bar"><div id="tabs" style="display:contents"></div></div><div id="folder"><div id="steps"></div><div id="cols"></div></div><div id="foot"><p id="note"><span>※ 종목별 난이도는 인증등급 평가와 무관합니다. 자신의 운동수행능력에 맞춰 선택 바랍니다.</span></p></div></main>
  <aside id="res" aria-live="polite"></aside>
  <button type="button" id="side"></button>
@@ -939,6 +949,7 @@ function render(){
   const res=$('res');res.textContent='';
   /* 분할 화면 크기는 태블릿만 바꿀 수 있음: 버튼 대신 안내만 */
   const back=()=>{};
+  if(!S.list.length&&$('app').classList.contains('pop')&&!$('app').classList.contains('float')){const cs=el('div');cs.id='cards';cs.className='half';const ab=btn('add small cadd'+(addArm==='small'?' arm':''),null,()=>askAdd('small'));ab.append(el('span','t',addArm==='small'?'한 번 더':'+ 추가'));const ph=el('div','slot fpempty');cs.append(ab,ph);res.append(cs);back();return}
   if(!S.list.length){if(!$('app').classList.contains('pop'))res.append(btn('add big'+(addArm==='big'?' arm':''),addArm==='big'?'한 번 더':'+ 추가',()=>askAdd('big')));res.append(el('div','msg','등록된 측정자가 없습니다'));back();return}
   const cards=el('div');cards.id='cards';res.append(cards);
   const ONLY=$('app').classList.contains('only')&&!($('app').classList.contains('pop')&&!$('app').classList.contains('float')),WIDE=$('app').classList.contains('wide'),CUR=S.list[S.cur];
@@ -2006,6 +2017,13 @@ const go=()=>{if(d.fullscreenElement||d.webkitFullscreenElement)return;if(window
   if(window.self!==window.top)return;
   const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)try{const p=f.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 d.addEventListener('pointerdown',go,{capture:true,passive:true});d.addEventListener('touchend',go,{capture:true,passive:true});d.addEventListener('click',go,{capture:true,passive:true})})();
+</script>
+<script id="spl-place">
+/* 분할화면·전체화면 버튼 위치를 같게: 가로는 결과 칸 왼쪽 위, 세로는 화면 맨 아래 오른쪽 */
+(function(){const $=id=>document.getElementById(id);
+function place(){const app=$('app'),pb=$('popbar');if(!app||!pb)return;
+  const add=pb.querySelector('.padd');if(add)add.style.display='none';}
+window.placeSpl=place;setTimeout(place,300)})();
 </script>
 </body>
 </html>
