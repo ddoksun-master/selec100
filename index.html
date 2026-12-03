@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>셀렉</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e8f2fb">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
@@ -449,6 +449,7 @@ input{height:48px;font-size:21px;padding:0 12px;border:2px solid #6b7280;border-
 .inl .sx2.on{background:#1f2937;color:#fff}
 /* 두 사람이 모두 고르면 둘 다 펼침: 세로 분할에서 고르는 중일 때만 위아래 */
 #app.only.wide #cards:not(.stack){flex-direction:row !important}
+#app#app.only.wide #cards.fpl:not(.stack){flex-direction:column !important;gap:12px}
 /* 가로 분할: 종목 버튼을 위아래로, 짧은 이름 */
 #app.only:not(.wide) .opts{flex-direction:row;gap:1.6cqw}
 #app.only:not(.wide) .opt{font-size:max(13px,min(4.6cqw,4.2cqh))}
@@ -958,6 +959,7 @@ function render(){
   /* 고르는 중(입력 중·덜 고름·수정 중)일 때만 다른 사람은 접음. 둘 다 고르면 둘 다 펼침 */
   const busy=ONLY&&S.list.length>1&&(!!INL||!done(CUR)||EDIT[CUR.no]!==undefined);
   cards.classList.toggle('stack',busy);
+  cards.classList.toggle('fpl',FPL()&&!$('app').classList.contains('pop'));
   cards.classList.toggle('half',S.list.length===1&&!$('app').classList.contains('float')&&!(ONLY&&(!done(CUR)||EDIT[CUR.no]!==undefined)));
   S.list.forEach((m,n)=>{
     if(INL&&INL.n===n)return;
@@ -2010,14 +2012,6 @@ new MutationObserver(all).observe(document.getElementById('app'),{childList:true
 new MutationObserver(all).observe(document.getElementById('app'),{attributes:true,attributeFilter:['class','data-view','data-set']});
 addEventListener('resize',all);all();setTimeout(all,300);
 })();
-</script>
-<script id="fs-tap">
-/* 아무 곳이나 누르면 전체화면 (브라우저·홈화면 앱 공통, 이미 전체화면이면 무시) */
-(function(){const d=document,el=d.documentElement;
-const go=()=>{if(d.fullscreenElement||d.webkitFullscreenElement)return;if(window.matchMedia&&matchMedia('(display-mode: fullscreen)').matches&&!window.SIMSCREEN)return;
-  if(window.self!==window.top)return;
-  const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)try{const p=f.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-d.addEventListener('pointerdown',go,{capture:true,passive:true});d.addEventListener('touchend',go,{capture:true,passive:true});d.addEventListener('click',go,{capture:true,passive:true})})();
 </script>
 <script id="spl-place">
 /* 분할화면·전체화면 버튼 위치를 같게: 가로는 결과 칸 왼쪽 위, 세로는 화면 맨 아래 오른쪽 */
