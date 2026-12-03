@@ -1074,10 +1074,10 @@ function layout(){
   {const ae=document.activeElement;if(edit!==null&&w===lastW&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return}
   lastW=w;
   /* 태블릿 화면 크기와 비교: 분할로 작아지면 결과만 (해상도 배율과 무관) */
-  let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}
+  let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}if(window.__SIMR)sc=[innerWidth/window.__SIMR,innerHeight];
   /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
   const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
-  const FP=FPX||/[?&#]pop\b/.test(location.search+location.hash),float=w<sc[0]*.85&&h<sc[1]*.85;
+  const FP=false,float=false; /* 팝업·플로팅 창 기능 삭제 */
   const only=FP||w*h<sc[0]*sc[1]*.58||w<500||h<400,a=$('app');
   const pop=FP;
   try{localStorage.removeItem('select-ref')}catch(e){}
@@ -1447,8 +1447,9 @@ function nxKeypad(m){
     const pv=setOf(m);Object.assign(m,{name:(cp.name||'').trim(),age:cp.age,sex:cp.sex});afterAge(m,pv);closeCin()}));
   okPaint(kg.lastChild,m,cp.age);body.append(r,kg);show();return body}
 function nx(){
+  return; /* 큰 글씨 박스 화면(분할·플로팅 새 화면)은 사용하지 않음 */
   if(!app.classList.contains('only')||!S.list.length)return;
-  if(!app.classList.contains('float')&&res.clientWidth>140&&(app.classList.contains('pop')||res.clientWidth<res.clientHeight*1.3))return;
+  if(!app.classList.contains('float')&&res.clientWidth>140)return;
   const m=S.list[S.cur];if(!m)return;
   const cats=catsOf(m);
   const grade=nxGrade(S.cur),hasG=!!(grade&&m.age&&m.sex),g=grpOf(m),col=NXC[g]||NXC[''];
@@ -2020,5 +2021,177 @@ function place(){const app=$('app'),pb=$('popbar');if(!app||!pb)return;
   const add=pb.querySelector('.padd');if(add)add.style.display='none';}
 window.placeSpl=place;setTimeout(place,300)})();
 </script>
+<style id="r15-css">
+/* 라운드15: 카드 2페이지 슬라이드 · 선택완료 안내 · 측정완료 */
+#popbar,#bar .vt.spl,#side{display:none!important}
+#app .cin .tp{display:none!important}
+#app .card .head{display:flex;align-items:center}
+#app .card .head .act.del{margin-left:auto!important;flex:none!important}
+#app .card .head .who{flex:0 1 auto!important;min-width:0}
+#app .card .head input.nmi{flex:1;min-width:0}
+#app .card .head .clink{display:none!important}
+.r15dots{display:inline-flex;gap:6px;align-items:center;justify-content:center;margin:0 0 0 auto!important;width:22%;padding:4px 2px;cursor:pointer;flex:none}
+.r15dots i{width:10px;height:10px;border-radius:50%;background:#c7d2e3;display:inline-block}
+.r15dots i.on{background:#1d4ed8}
+#res .act.del.cls{display:none!important}
+
+#app .cin .bt .ok{background:#1d4ed8!important;color:#fff!important;border:0!important}
+#res .row .act.fix{margin-left:auto!important}
+/* 세로: 지운 분할화면/닫기 버튼 자리의 여백을 없애고 카드를 아래까지 키움 */
+#app#app#app#app.tall:not(.solo):not(.float) #res{padding:12px!important}
+#app.tall:not(.solo) #res #cards{align-items:stretch!important}
+#app.tall:not(.solo) #res #cards>.slot{align-self:stretch!important;display:flex!important;flex-direction:column}
+#app.tall:not(.solo) #res #cards>.slot>.card{flex:1 1 auto;display:flex;flex-direction:column;height:auto!important}
+#app.tall:not(.solo) #res #cards>.slot>.card>.rows{flex:1 1 auto;display:flex;flex-direction:column}
+#app.tall:not(.solo) #res #cards>.slot>.card>.rows>.row{flex:1 1 0}
+#app.tall:not(.solo) #res #cards>.slot>.card>.cin{flex:1 1 auto}
+#doneov{background:rgba(255,255,255,.9)!important;top:52px!important;padding:0!important;z-index:9}
+#doneov .ck,#doneov small,#doneov p,#dvx{display:none!important}
+#doneov .dv{background:#dbeafe!important;box-shadow:none!important;border:0!important;padding:30px 64px!important}
+#doneov b{color:#1e40af!important;font-size:34px!important}
+html.r16frozen #app *{animation-play-state:paused!important}
+html.r16frozen #app #res,html.r16frozen #app #res *{animation-play-state:running!important}
+#doneov{touch-action:none;overscroll-behavior:none}
+#doneov.after .dv{display:none!important}
+#dvr{margin-top:6px;border:0;background:none;color:#475569;font-size:13px;font-weight:700;text-decoration:underline;padding:4px 10px;cursor:pointer}
+#dvc{position:fixed;top:9px;right:12px;z-index:30;height:34px;border:0;background:none;color:#1e40af;font-size:14px;font-weight:800;padding:0 6px;cursor:pointer}
+/* r17: 숨긴 옆 버튼 자리(48px) 여백 제거 · 카드 밑 빈칸 제거 */
+#app.solo #pick{padding-right:12px!important}
+#app:not(.solo):not(.only) #res{padding-right:12px!important}
+/* 5:5 · 3:7 카드 화면: 위 칸 · 아래 칸 (카드는 위쪽부터 생김, 빈 칸은 + 추가) */
+#app.only #res #cards.half{flex-direction:column!important}
+#app.only #res #cards.half>.cadd{flex:1 1 0!important;height:auto!important;min-height:0!important}
+#app.only #res #cards.half>.cadd{order:0}
+/* 세로 태블릿 5:5 · 3:7 (가로로 긴 창): 왼쪽 · 오른쪽 두 칸 */
+#app#app#app.only.wide #cards.fpl,#app#app#app.only.wide #cards.half{flex-direction:row!important}
+#app#app#app.only.wide #cards.half>.slot{flex:0 0 calc((100% - 12px)/2)!important}
+#app#app#app.only.wide #cards.half>.cadd{flex:1 1 0!important}
+</style>
+<script id="r15-js">
+(function(){
+const $=id=>document.getElementById(id),app=$('app'),o=$('doneov'),res=$('res');
+const cb=document.createElement('button');cb.id='dvc';cb.type='button';cb.textContent='카드 닫기';document.body.appendChild(cb);
+const rsb=document.createElement('button');rsb.id='dvr';rsb.type='button';rsb.textContent='재선택';o.querySelector('.dv').appendChild(rsb);
+rsb.onclick=e=>{e.stopPropagation();o.classList.remove('open','after')};
+/* 선택완료가 떠 있는 동안 뒤 화면은 움직이지 않게 고정 */
+['wheel','touchmove','scroll'].forEach(t=>o.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
+const complete=m=>!!m&&m.sel.slice(0,catsOf(m).length).every(v=>v!==null);
+const st=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+/* 작은 창에서 화면을 크게 키우는 분할/플로팅 레이아웃 제거 (주소에 ?pop 을 직접 붙인 경우만 유지) */
+const l0=layout;layout=function(){const r=l0.apply(this,arguments);
+  try{if(app.classList.contains('only')&&!FPX&&!/[?&#]pop\b/.test(location.search+location.hash)){
+    /* 창 크기 = 태블릿 화면 대비: 5:5 이하는 측정 카드만(분할 화면 그대로), 7:3 이상은 기존대로 */
+    let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}if(window.__SIMR)sc=[innerWidth/window.__SIMR,innerHeight];
+    const rt=innerWidth*innerHeight/(sc[0]*sc[1]);
+    if(!(rt<.58&&Math.min(sc[0],sc[1])>=600))app.className=(innerHeight>innerWidth?'tall ':'')+(S.panel?'':'solo')}}catch(e){}
+  /* 3:7 세로버전(가로로 긴 좁은 창): 결과카드 2칸 기준(카드 왼쪽 · + 추가 오른쪽) */
+  try{let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}if(window.__SIMR)sc=[innerWidth/window.__SIMR,innerHeight];
+    app.classList.toggle('r37',app.classList.contains('only')&&app.classList.contains('wide')&&innerWidth*innerHeight/(sc[0]*sc[1])<.4)}catch(e){}
+  return r};
+/* 7:3(카드 열림) 화면에서도 카드에서 바로 수정할 수 있게: 분할카드와 같은 모양 */
+const FPL0=window.FPL;window.FPL=function(){const a=app.classList;return FPL0.apply(this,arguments)||(!a.contains('solo')&&!a.contains('float'))};
+/* 선택완료 안내 */
+function geom(){const solo=app.classList.contains('solo'),tall=app.classList.contains('tall');
+  o.style.right='0px';o.style.bottom='0px';
+  if(!solo){if(tall)o.style.bottom=res.offsetHeight+'px';else o.style.right=res.offsetWidth+'px'}
+  placeBtn()}
+function placeBtn(){const solo=app.classList.contains('solo'),tall=app.classList.contains('tall');
+  cb.textContent=solo?'카드 열기':'카드 닫기';
+  cb.style.display=(S.list.length&&!app.classList.contains('only'))?'':'none';
+  cb.style.right=(solo||tall)?'12px':(innerWidth-res.getBoundingClientRect().left+14)+'px'}
+cb.onclick=e=>{e.stopPropagation();if(o.classList.contains('open'))o.classList.add('after');setPanel(app.classList.contains('solo'));setTimeout(geom,60);setTimeout(geom,250)};
+window.showDone=function(m){if(app.classList.contains('only'))return;
+  o.classList.remove('after');o.querySelector('b').textContent='선택 완료';
+  if(app.classList.contains('solo'))setPanel(true);
+  o.classList.add('open');geom();setTimeout(geom,120);
+  /* 카드는 항상 1페이지(선택종목)부터 */
+  setTimeout(()=>go(1),40)};
+window.closeDone=function(){o.classList.remove('open')};
+/* 선택완료가 떠 있는 동안 뒤 화면의 GIF 움직임을 멈춤(현재 장면으로 고정), 닫히면 다시 재생 */
+const FZ=new WeakMap();
+/* GIF 한 장면으로 고정: 원래 주소(o)와 고정 그림(u)을 기억 */
+function snap(im){
+  if(!im.complete||!im.naturalWidth){if(!im._r16){im._r16=1;im.addEventListener('load',()=>{im._r16=0;if(o.classList.contains('open'))setFrozen(true)},{once:true})}return}
+  try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
+    const u=c.toDataURL('image/png');FZ.set(im,{o:im.getAttribute('src'),u:u});im.src=u}catch(e){}}
+function setFrozen(on){document.documentElement.classList.toggle('r16frozen',on);
+  document.querySelectorAll('#app img').forEach(im=>{if(res.contains(im))return;
+  if(on){const r=FZ.get(im);
+    if(!r){snap(im);return}
+    if(im.getAttribute('src')===r.u)return;
+    /* render()가 움직이는 GIF로 되돌렸으면 같은 고정 그림으로 다시 덮음(다른 그림이면 새로 고정) */
+    if(im.getAttribute('src')===r.o)im.src=r.u;else{FZ.delete(im);snap(im)}}
+  else{const r=FZ.get(im);if(r){if(im.getAttribute('src')===r.u)im.src=r.o;FZ.delete(im)}}})}
+new MutationObserver(()=>setFrozen(o.classList.contains('open'))).observe(o,{attributes:true,attributeFilter:['class']});
+/* 화면이 다시 그려지거나(render) 그림 주소가 바뀌어도, 선택완료가 떠 있는 동안은 계속 고정 */
+new MutationObserver(()=>{if(o.classList.contains('open'))setFrozen(true)}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+/* 카드 페이지 표시(● ○) + 슬라이드 */
+let lastPage=0,ratio=.22;addEventListener('resize',()=>setTimeout(placeBtn,50));
+function post(){
+  const m=S.list[S.cur],ok=complete(m);placeBtn();
+  if(o.classList.contains('open')){if(!ok)o.classList.remove('open');else{geom();setFrozen(true)}}
+  const none=q=>!!q&&q.sel.every(v=>v===null);
+  const bb=[...document.querySelectorAll('#bar .act.del')],cc=[...document.querySelectorAll('#res .card .act.del:not(.cls)')];
+  document.querySelectorAll('.act.del:not(.cls)').forEach(b=>{if(b.disabled)return;
+    const i=b.closest('#bar')?bb.indexOf(b):cc.indexOf(b),q=S.list[b.closest('#bar')?i:(S.list.length===cc.length?i:S.cur)];
+    st(b,(b.classList.contains('arm')||none(q))?'삭제':'측정완료');
+    if(!b.closest('#bar'))b.style.setProperty('margin-left','auto','important')});
+  const cm=m;
+  document.querySelectorAll('#res .act.del.cls').forEach(b=>{if(b.disabled)return;st(b,(typeof armed!=='undefined'&&cm&&armed===cm.no)?'삭제':'측정완료');b.setAttribute('aria-label','측정완료')});
+  document.querySelectorAll('#res .card').forEach(card=>{
+    const hd=card.querySelector(':scope>.head');if(!hd)return;
+    const pg=card.classList.contains('cin-open')?2:1;
+    let d=hd.querySelector('.r15dots');
+    if(!d){d=document.createElement('span');d.className='r15dots';d.innerHTML='<i></i><i></i>';d.onclick=e=>{e.stopPropagation();go(Number(e.target.dataset.p)||(card.classList.contains('cin-open')?1:2),card)};d.children[0].dataset.p=1;d.children[1].dataset.p=2}
+    const anchor=pg===2?hd.querySelector('input.nmi'):(hd.querySelector('.act.del:not(.cls)')||hd.querySelector('.who'));
+    if(anchor&&anchor.nextElementSibling!==d)anchor.after(d);
+    d.classList.toggle('p2',pg===2);[...d.children].forEach((i,k)=>i.classList.toggle('on',k+1===pg));
+    /* 슬라이드 버튼은 '여' 버튼 폭·위치(오른쪽 끝)에 맞춤, 2페이지 이름칸은 '남' 버튼 끝까지 */
+    if(pg===2){const ni=hd.querySelector('input.nmi'),sx=card.querySelectorAll('.cin .r .sx');
+      if(ni&&sx.length>=2){const a=sx[0].getBoundingClientRect(),b=sx[1].getBoundingClientRect(),il=ni.getBoundingClientRect().left,hw=hd.getBoundingClientRect().width;
+        if(b.width>0&&hw>0){ratio=b.width/hw;ni.style.setProperty('flex','none','important');ni.style.setProperty('width',Math.max(60,a.right-il)+'px','important');
+          d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','0','important')}}}
+    else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','0','important')}
+    if(card.classList.contains('cur')||S.list.length===1){
+      if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+(pg>lastPage?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
+      lastPage=pg}
+    const okb=card.querySelector('.cin .bt .ok');if(okb){st(okb,'닫기');if(okb.style.background)okb.style.background=''}});
+}
+let busy=false,lt=0;const mo=new MutationObserver(()=>{clearTimeout(lt);lt=setTimeout(()=>{try{post()}catch(e){}},90);if(busy)return;busy=true;try{post()}catch(e){}setTimeout(()=>busy=false,0)});
+mo.observe(res,{childList:true,subtree:true,characterData:true});
+new MutationObserver(()=>{try{post()}catch(e){}}).observe($('bar'),{childList:true,subtree:true,characterData:true});
+const r0=render;render=function(){const x=r0.apply(this,arguments);try{post()}catch(e){}return x};
+window.okPaint=function(b){b.textContent='닫기';b.style.background='';b.classList.remove('okprog','okre');b.classList.add('okdone')};
+/* 페이지 이동: 1=선택종목, 2=이름·나이·성별 키패드 */
+function go(p,from){let card=from&&from.isConnected?from:null;
+  /* 밀어 넘긴 카드가 선택 안 된 측정자면 먼저 그 측정자를 선택(카드가 다시 그려짐) */
+  if(card&&!card.classList.contains('cur')&&card.onclick){card.onclick();setTimeout(()=>go(p),160);return}
+  if(!card||!card.isConnected)card=res.querySelector('.card.cur')||res.querySelector('.card');if(!card)return;
+  const open=card.classList.contains('cin-open');
+  if(p===2&&!open){const l=card.querySelector('.head .clink')||card.querySelector('.head .who');if(l)l.click()}
+  else if(p===1&&open){const k=card.querySelector('.cin .bt .ok');if(k)k.click()}}
+/* 옆으로 밀기 */
+let sx=0,sy=0,sg=false,sc0=null;
+res.addEventListener('pointerdown',e=>{sg=true;sx=e.clientX;sy=e.clientY;sc0=e.target.closest&&e.target.closest('.card')},true);
+res.addEventListener('pointerup',e=>{if(!sg)return;sg=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dy)<45){go(dx<0?2:1,sc0)}},true);
+res.addEventListener('pointercancel',()=>{sg=false},true);
+/* 측정완료 (2페이지에서도 오른쪽 끝) */
+document.addEventListener('click',e=>{
+  const c=e.target.closest&&e.target.closest('.act.del.cls');
+  if(c&&res.contains(c)){e.stopImmediatePropagation();e.preventDefault();
+    const m=S.list[S.cur];if(m)finish(m);return}
+  /* 수정: 카드에서 수정 + 선택종목 레이아웃도 그 종목으로 이동 */
+  const f=e.target.closest&&e.target.closest('.act.fix');
+  if(f){o.classList.remove('open','after');const row=f.closest('.row');if(row&&row.parentElement){const i=[...row.parentElement.children].indexOf(row);if(i>=0)step=i}}
+},true);
+/* 측정완료 > 삭제 > 삭제완료, 카드가 모두 비면 전체화면 */
+const f0=finish;finish=function(m){if(m&&m.sel.every(v=>v===null))armed=m.no;const second=armed===m.no;const r=f0(m);
+  if(second&&!S.list.length){o.classList.remove('open');try{goMain()}catch(e){}if(!app.classList.contains('solo'))setPanel(false)}
+  return r};
+try{layout();render()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
