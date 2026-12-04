@@ -2047,7 +2047,7 @@ body.stripon #strip{display:flex;position:fixed;left:0;top:0;right:0;bottom:0;z-
 const STRIP_H=150,MSG_MS=6000;
 let msgOn=false,msgT=0;
 const $s=document.getElementById('strip');
-const on=()=>document.getElementById('app').classList.contains('only')&&innerHeight<=STRIP_H&&innerWidth<=800&&innerWidth>=innerHeight*3;
+const on=()=>innerHeight<=STRIP_H&&innerWidth<=800&&innerWidth>=innerHeight*3;
 function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function addNow(){
   /* 비어 있는 측정자가 이미 있으면 또 만들지 않고 안내만 */
@@ -2086,7 +2086,8 @@ function paint(){
 let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{try{paint()}catch(e){}})};
 new MutationObserver(go).observe(document.getElementById('res'),{childList:true,subtree:true});
 new MutationObserver(go).observe(document.getElementById('app'),{attributes:true,attributeFilter:['class']});
-addEventListener('resize',go);addEventListener('storage',go);
+addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('storage',go);try{visualViewport.addEventListener('resize',go)}catch(e){}
+setInterval(()=>{if(on()!==document.body.classList.contains('stripon'))go()},400);
 go();setTimeout(go,300);
 })();
 </script>
