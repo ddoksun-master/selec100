@@ -2069,6 +2069,7 @@ try{layout();render()}catch(e){}
 #addmenu button{height:44px;border:0;border-radius:8px;background:#eef0f3;font:inherit;font-size:17px;font-weight:800;color:#1f2937;text-align:left;padding:0 16px}
 #addmenu button:active{background:#1f2937;color:#fff}
 /* ── 한줄보기: 위·아래 두 줄이 한꺼번에 */
+body.fsel #res{display:none!important}
 body.one1{background:#f3f4f6}
 body.one1 #app,body.one1 #dvc,body.one1 #folder,body.one1 #foot,body.one1 #res,body.one1 #side,body.one1 #note,body.one1 #popbar,body.one1 #doneov,body.one1 #dvr{display:none!important}
 .os{display:none;position:fixed;left:0;right:0;height:118px;background:#fff;z-index:30;padding:8px 12px;flex-direction:column;gap:6px}
@@ -2092,6 +2093,19 @@ body.one1 .os{display:flex}
 <script>
 (function(){
 let ONE=null,msgOn=false,msgT=0;
+/* 추가 흐름: 성인·청소년은 종목 3개 선택, 어르신·유소년은 만나이 입력이 끝나면 한줄보기로 */
+let FLOW=null;
+const isSel=g=>g==='adult'||g==='teen';
+function chkFlow(){
+  if(FLOW){const m=S.list.find(x=>x.no===FLOW.no);
+    if(!m||ONE)FLOW=null;
+    else if(isSel(FLOW.g)){if(m.sel.length&&m.sel.every(v=>v!==null)){FLOW=null;document.body.classList.remove('fsel');setOne('bt');return}}
+    else if(m.age!==''&&m.age!=null){FLOW=null;document.body.classList.remove('fsel');setOne('bt');return}
+    else requestAnimationFrame(()=>{if(!FLOW)return;
+      const open=!!document.querySelector('.card.cin-open,#modal.open,#inl,.cin');
+      if(open)FLOW.seen=true;else if(FLOW.seen){FLOW=null;chkFlow()}})}
+  document.body.classList.toggle('fsel',!!FLOW&&isSel(FLOW.g))}
+const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{chkFlow()}catch(e){}return x};
 try{if(sessionStorage.getItem('select-one'))ONE='both'}catch(e){}
 const IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
 function mkBox(id){const d=document.createElement('div');d.id=id;d.className='os';document.body.append(d);return d}
@@ -2112,10 +2126,17 @@ function toggleMenu(btn,dir){
 document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!e.target.closest('.add.top,#res .add,.os .ad'))closeMenu()},true);
 addEventListener('resize',closeMenu);
 function pickGroup(k){
-  closeMenu();const quiet=!!ONE;
+  closeMenu();
+  if(ONE)setOne(null); /* 한줄보기 중 추가 → 먼저 전체화면으로 */
+  const flowOk=!$('app').classList.contains('only');
+  const quiet=flowOk;
   addPerson(undefined,undefined,quiet);
   const m=S.list[S.list.length-1];if(!m)return;
   m.g=k==='adult'?'':k;commit();
+  if(flowOk){FLOW={no:m.no,g:k,seen:false};
+    if(!isSel(k)){const ap=$('app').classList,ix=S.list.length-1;
+      if(ap.contains('solo')){(window.PEND=window.PEND||[]).push(m.no);setPanel(true)}else{try{window.openInfo(ix,true)}catch(e){}}}
+    chkFlow()}
   /* 어르신·유소년: 카드 안에서 바로 만 나이 입력칸 */
   if(!quiet&&(k==='senior'||k==='kid')){const ap=$('app').classList;if(!ap.contains('solo')&&!ap.contains('only'))try{window.openInfo(S.list.length-1,true)}catch(e){}}
   try{if(!quiet&&$('modal').classList.contains('open'))$('ft').textContent=title(m)+' 정보'}catch(e){}
@@ -2136,7 +2157,7 @@ const sd=window.showDone;if(typeof sd==='function')window.showDone=function(){if
 function apply(){document.body.classList.toggle('one1',!!ONE);
   try{ONE?sessionStorage.setItem('select-one','both'):sessionStorage.removeItem('select-one')}catch(e){}
   closeMenu();paint()}
-window.setOne=function(v){ONE=v?'both':null;msgOn=false;apply();try{if(ONE&&window.closeDone)closeDone()}catch(e){}try{lastW=0;layout();render()}catch(e){}};
+window.setOne=function(v){if(v)FLOW=null;ONE=v?'both':null;msgOn=false;apply();try{if(ONE&&window.closeDone)closeDone()}catch(e){}try{lastW=0;layout();render()}catch(e){}};
 function build(box,pos){
   box.textContent='';
   const bar=el('div','os-bar'),p=S.list[Math.min(S.cur,S.list.length-1)];
