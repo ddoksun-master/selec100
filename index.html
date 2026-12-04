@@ -969,6 +969,8 @@ function layout(){
 addEventListener('resize',()=>{layout();if(INL&&INL.el&&INL.el.contains(document.activeElement))return;render()});
 addEventListener('storage',e=>{if(e.key===KEY&&edit===null){S=load();lastW=0;layout();render()}});
 document.addEventListener('fullscreenchange',render);
+/* 앱을 새로 열 때(바로가기 실행)는 항상 카드 닫힌 상태로 시작 */
+try{if(!sessionStorage.getItem('select-started')){sessionStorage.setItem('select-started','1');if(S.panel){S.panel=false;save()}}}catch(e){}
 step=firstOpen(S.list[S.cur]);layout();render();
 
 </script>
@@ -1785,9 +1787,11 @@ window.showDone=function(m){if(app.classList.contains('only'))return;
 window.closeDone=function(){o.classList.remove('open')};
 /* 선택완료가 떠 있는 동안 뒤 화면의 GIF 움직임을 멈춤(현재 장면으로 고정), 닫히면 다시 재생 */
 const FZ=new WeakMap();
+/* 선택완료 창 또는 '회원을 선택하세요' 창이 떠 있으면 GIF 고정 */
+const WANT=()=>o.classList.contains('open')||!!document.querySelector('#nomem.open');window.__fz=()=>setFrozen(WANT());
 /* GIF 한 장면으로 고정: 원래 주소(o)와 고정 그림(u)을 기억 */
 function snap(im){
-  if(!im.complete||!im.naturalWidth){if(!im._r16){im._r16=1;im.addEventListener('load',()=>{im._r16=0;if(o.classList.contains('open'))setFrozen(true)},{once:true})}return}
+  if(!im.complete||!im.naturalWidth){if(!im._r16){im._r16=1;im.addEventListener('load',()=>{im._r16=0;if(WANT())setFrozen(true)},{once:true})}return}
   try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
     const u=c.toDataURL('image/png');FZ.set(im,{o:im.getAttribute('src'),u:u});im.src=u}catch(e){}}
 function setFrozen(on){document.documentElement.classList.toggle('r16frozen',on);
@@ -1798,9 +1802,9 @@ function setFrozen(on){document.documentElement.classList.toggle('r16frozen',on)
     /* render()가 움직이는 GIF로 되돌렸으면 같은 고정 그림으로 다시 덮음(다른 그림이면 새로 고정) */
     if(im.getAttribute('src')===r.o)im.src=r.u;else{FZ.delete(im);snap(im)}}
   else{const r=FZ.get(im);if(r){if(im.getAttribute('src')===r.u)im.src=r.o;FZ.delete(im)}}})}
-new MutationObserver(()=>setFrozen(o.classList.contains('open'))).observe(o,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>setFrozen(WANT())).observe(o,{attributes:true,attributeFilter:['class']});
 /* 화면이 다시 그려지거나(render) 그림 주소가 바뀌어도, 선택완료가 떠 있는 동안은 계속 고정 */
-new MutationObserver(()=>{if(o.classList.contains('open'))setFrozen(true)}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+new MutationObserver(()=>{if(WANT())setFrozen(true)}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 /* 카드 페이지 표시(● ○) + 슬라이드 */
 let lastPage=0,ratio=.22;addEventListener('resize',()=>setTimeout(placeBtn,50));
 function post(){
@@ -2020,6 +2024,7 @@ new MutationObserver(go).observe($('tabs'),{childList:true});
 new MutationObserver(go).observe($('res'),{childList:true,subtree:true});
 let AUTOCLOSE=false;
 const nm=document.createElement('div');nm.id='nomem';nm.setAttribute('role','status');nm.innerHTML='<div class="dv"><b>회원을 선택하세요</b></div>';document.body.appendChild(nm);
+new MutationObserver(()=>{try{window.__fz&&window.__fz()}catch(e){}}).observe(nm,{attributes:true,attributeFilter:['class']});
 const selph=()=>{const z=S.list.length===0,only=$('app').classList.contains('only');
   nm.classList.toggle('open',z&&!only);
   if(z&&S.panel&&!only&&!AUTOCLOSE){AUTOCLOSE=true;setPanel(false)}
