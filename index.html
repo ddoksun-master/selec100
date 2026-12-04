@@ -2024,6 +2024,11 @@ try{layout();render()}catch(e){}
 <style>
 #app#app#app #bar .vt.oneb,#app#app#app #bar .vt.oneb1{box-sizing:border-box;height:32px!important;flex:none;align-self:center;margin:0 0 0 6px!important;padding:0 12px!important;border:0!important;border-radius:8px!important;background:#1e3a8a!important;color:#fff!important;font-size:13px!important;font-weight:800;line-height:32px;box-shadow:none!important}
 #app#app#app #bar .vt.oneb.pos{background:#fff!important;color:#1e3a8a!important;box-shadow:inset 0 0 0 1.5px #1e3a8a!important}
+body.one1 #app#app#app #bar .vt.oneb{height:40px!important;line-height:36px;font-size:16px!important;border-radius:10px!important;padding:0 14px!important;margin:0 0 0 6px!important;border:2px solid #1e3a8a!important;box-shadow:none!important}
+body.one1 #app#app#app #bar .vt.oneb.pos{background:#fff!important;color:#1e3a8a!important}
+body.one1 #app#app#app #bar .tools{margin:0 0 0 6px!important}
+body.one1 #app#app#app #bar .tools .act{height:40px!important;min-width:0;padding:0 14px;border-radius:10px;font-size:16px;line-height:1;border:2px solid #fca5a5 !important;background:#fff}
+body.one1 #doneov,body.one1 #dvr{display:none !important}
 #oneres{display:none}
 body.one1{background:#f3f4f6}
 body.one1 #dvc,body.one1 #folder,body.one1 #foot,body.one1 #res,body.one1 #side,body.one1 #note,body.one1 #popbar{display:none !important}
@@ -2031,9 +2036,14 @@ body.one1 #app#app#app{left:0;right:auto;width:100%;height:118px;flex-direction:
 body.one1.onebt #app#app#app{top:auto;bottom:0;border-top:5px solid #111;box-shadow:0 -4px 12px #0003}
 body.one1.onetp #app#app#app{top:0;bottom:auto;border-bottom:5px solid #111;box-shadow:0 4px 12px #0003}
 body.one1 #app#app#app #pick{display:flex !important;flex:1 1 auto;padding:8px;gap:6px;background:#fff;height:100%}
-body.one1 #app#app#app #bar{height:44px;flex:none}
+body.one1 #app#app#app #bar{height:44px;flex:none;gap:6px;align-items:center}
+body.one1 #app#app#app #bar .tab,body.one1 #app#app#app #bar .add.top,body.one1 #app#app#app #bar .tools>*,body.one1 #app#app#app #bar .vt.onex{box-sizing:border-box;height:44px!important;min-height:44px;min-width:88px;margin:0!important;padding:0 12px!important;border-width:2px!important;border-style:solid!important;border-radius:10px!important;font-size:16px!important;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;white-space:nowrap}
+body.one1 #app#app#app #bar .tools{display:flex;margin:0!important;height:44px}
+body.one1 #app#app#app #bar .vt.onex{border-color:#1e3a8a!important}
+body.one1 #app#app#app #bar .vt.onex.pos{background:#fff!important;color:#1e3a8a!important}
+body.one1 #app#app#app #bar .vt.onex:not(.pos){background:#1e3a8a!important;color:#fff!important}
+body.one1 #doneov{display:none!important}
 body.one1 #app#app#app #bar .vt:not(.onex){display:none}
-body.one1 #app#app#app #bar .tools{display:none}
 body.one1 #oneres{display:flex;flex:1;min-height:0;gap:6px}
 #oneres>div{flex:1;min-width:0;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 6px;overflow:hidden}
 #oneres i{flex:none;font-style:normal;font-weight:700;color:#1f2937;background:#fff;box-shadow:inset 0 0 0 2px var(--mid);border-radius:5px;padding:3px 8px;font-size:14px}
@@ -2050,7 +2060,8 @@ function apply(){
   document.body.classList.toggle('one1',!!ONE);document.body.classList.toggle('onebt',ONE==='bt');document.body.classList.toggle('onetp',ONE==='tp');
   try{ONE?sessionStorage.setItem('select-one',ONE):sessionStorage.removeItem('select-one')}catch(e){}
   paint()}
-window.setOne=function(v){ONE=v;msgOn=false;apply();try{lastW=0;layout();render()}catch(e){}};
+const sd=window.showDone;if(typeof sd==='function')window.showDone=function(){if(document.body.classList.contains('one1'))return;return sd.apply(this,arguments)};
+window.setOne=function(v){ONE=v;msgOn=false;apply();try{if(ONE&&window.closeDone)closeDone()}catch(e){}try{lastW=0;layout();render()}catch(e){}};
 function ob(label,cls,fn){const b=document.createElement('button');b.type='button';b.className='vt oneb onex '+(cls||'');b.textContent=label;b.onclick=fn;return b}
 let box=null;
 function paint(){
