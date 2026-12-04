@@ -2088,6 +2088,20 @@ body.one1 .os{display:flex}
 .os-res i{flex:none;font-style:normal;font-weight:700;color:#1f2937;background:var(--mid);border-radius:5px;padding:3px 8px;font-size:14px}
 .os-res strong{font-size:19px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
 .os-res .none{background:#f3f4f6;color:#6b7280;font-weight:700;font-size:17px}
+#os-top.two,#os-bot.two{height:104px;padding:6px 12px;gap:4px}
+.os-row{height:44px;flex:none;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.os-row button{height:42px;border:0;border-radius:8px;font:inherit;font-weight:800;font-size:16px;background:#eef0f3;color:#6b7280;touch-action:manipulation;flex:none}
+.os-row .fs{width:40px;padding:0;border-radius:50%;background:none;color:#1e3a8a;display:flex;align-items:center;justify-content:center}
+.os-row .sp{width:40px;flex:none}
+.os-row .nm{width:96px;padding:0}
+.os-row .nm.on{background:#1f2937;color:#fff}
+.os-row .dl{background:none;color:#dc2626;padding:0 6px}
+.os-row .dl.arm{background:#dc2626;color:#fff}
+.os-row .os-res{flex:1;height:42px}
+.os-row .os-res strong{font-size:17px}
+.os-row .os-res>div{justify-content:flex-start;padding-left:10px}
+.os-row .os-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.os-row .os-res>.none{grid-column:1/-1}
 .os-res .msg1{flex:1;background:#fff7d6;color:#7a4b00;font-weight:800;font-size:18px}
 </style>
 <script>
@@ -2160,6 +2174,22 @@ function apply(){document.body.classList.toggle('one1',!!ONE);
 window.setOne=function(v){if(v)FLOW=null;ONE=v?'both':null;msgOn=false;apply();try{if(ONE&&window.closeDone)closeDone()}catch(e){}try{lastW=0;layout();render()}catch(e){}};
 function build(box,pos){
   box.textContent='';
+  box.classList.toggle('two',S.list.length===2);
+  /* 2명: 한 사람이 한 줄 (이름·종목 3개·삭제) */
+  if(S.list.length===2){
+    S.list.forEach((m,n)=>{
+      const row=el('div','os-row');
+      if(n===0){const f=btn('fs',null,()=>setOne(null));f.innerHTML=IC;f.setAttribute('aria-label','전체화면');row.append(f)}else row.append(el('span','sp'));
+      row.append(btn('nm'+(n===S.cur?' on':''),(catsOf(m).length&&done(m)?'✓ ':'')+title(m),()=>pickPerson(n)));
+      const res=el('div','os-res'),cs=catsOf(m);
+      if(!cs.length)res.append(el('div','none','종목 선택 없음 · '+(m.age?'만 '+m.age+'세':'만나이 미입력')));
+      else cs.forEach((c,i)=>{const v=m.sel[i],d=el('div');d.style.setProperty('--soft',c.soft);d.style.setProperty('--mid',c.mid);
+        const st=el('strong',null,(v===null||v===undefined)?'—':(SHORT[c.items[v].name]||c.items[v].alt||c.items[v].name));if(v===null||v===undefined)st.style.color='#9ca3af';
+        d.append(el('i',null,c.tag),st);res.append(d)});
+      row.append(res);const on=armed===m.no;
+      row.append(btn('dl'+(on?' arm':''),on?'한 번 더':'삭제',()=>finish(m)));
+      box.append(row)});
+    return}
   const bar=el('div','os-bar'),p=S.list[Math.min(S.cur,S.list.length-1)];
   const fs=btn('fs',null,()=>setOne(null));fs.innerHTML=IC;fs.setAttribute('aria-label','전체화면');bar.append(fs);
   S.list.forEach((m,n)=>bar.append(btn('nm'+(n===S.cur?' on':''),(catsOf(m).length&&done(m)?'✓ ':'')+title(m),()=>pickPerson(n))));
