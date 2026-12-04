@@ -848,7 +848,7 @@ function render(){
       r.append(el('i',null,c.tag));
       if((only||FPK)&&(m.sel[i]===null||EDIT[m.no]===i||PICKV[m.no]==='all')){
         r.classList.add('pick');const o=el('div','opts');
-        c.items.forEach((it,ii)=>{const b=btn('opt'+(m.sel[i]===ii&&EDIT[m.no]!==i?' on':''),it.alt||it.name,e=>{e.stopPropagation();const was=done(m);m.sel[i]=ii;delete EDIT[m.no];if(PICKV[m.no]!==undefined&&(PICKV[m.no]!=='all'||m.sel.every(v=>v!==null)))delete PICKV[m.no];S.cur=n;JUST=m.no+':'+i;commit();JUST=null;if(FPK&&!was&&done(m)&&!m.age&&!m.sex&&!m.name)openInfo(n,true)});color(b,c);o.append(b)});
+        c.items.forEach((it,ii)=>{const b=btn('opt'+(m.sel[i]===ii&&EDIT[m.no]!==i?' on':''),it.alt||it.name,e=>{e.stopPropagation();const was=done(m);m.sel[i]=ii;delete EDIT[m.no];if(PICKV[m.no]!==undefined&&(PICKV[m.no]!=='all'||m.sel.every(v=>v!==null)))delete PICKV[m.no];S.cur=n;JUST=m.no+':'+i;commit();JUST=null;if(FPK&&!was&&done(m)&&!m.age&&!m.sex&&!m.name)openInfo(n,true);if(done(m))showDone(m)});color(b,c);o.append(b)});
         r.append(o)}
       else{r.append(el('strong',null,m.sel[i]===null?'—':c.items[m.sel[i]].name));
         if(only||FPK)r.append(btn('act fix','수정',e=>{e.stopPropagation();EDIT[m.no]=i;PICKV[m.no]='all';S.cur=n;if(!only){step=i}render();if(!only){const cl=document.querySelectorAll('.col')[i];if(cl)pop(cl)}}))}
@@ -868,7 +868,7 @@ function buildCols(){$('cols').textContent='';CATS.forEach((c,ci)=>{
       /* 측정자 없이 종목부터 누르면: 추가 창 없이 1번 측정자를 만들고 누른 종목을 골라 둠 */
       if(!p){addPerson(ci,ii);p=S.list[S.cur];step=ci;render()}
       else if(p.sel[ci]===ii){p.sel[ci]=null;step=ci;commit();return}
-      else{const was=done(p);p.sel[ci]=ii;commit();if(!was&&done(p))showDone(p)}
+      else{const was=done(p);p.sel[ci]=ii;commit();if(done(p))showDone(p)}
       pop(b);
       /* 선택 표시를 잠깐 보여준 뒤 아직 안 고른 종류로 이동 */
       const next=p.sel.indexOf(null);
@@ -1871,6 +1871,9 @@ html.r16frozen #app #res,html.r16frozen #app #res *{animation-play-state:running
 #app#app#app:not(.tall):not(.only):not(.solo) .ch{padding:0 10px!important;gap:5px!important}
 #app#app#app:not(.tall):not(.only):not(.solo) .ch b{font-size:15px!important;letter-spacing:-.4px}
 #app#app#app:not(.tall):not(.only):not(.solo) .ch .chk{width:17px!important;height:17px!important;flex:none}}
+#app#app#app#app[data-set=teen].sx2 #cols{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+#app#app#app#app[data-set=teen].tall:not(.solo):not(.only) #cols{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#app#app#app[data-set=teen] #res .row.pick>:not(.opts){flex:0 0 58px!important;width:58px!important;min-width:0!important;box-sizing:border-box;padding-left:0!important;padding-right:0!important;font-size:11.5px!important;text-align:center;white-space:nowrap;letter-spacing:-.4px}
 </style>
 <script id="r15-js">
 (function(){
@@ -2013,6 +2016,78 @@ const f0=finish;finish=function(m){if(m&&m.sel.every(v=>v===null))armed=m.no;con
   if(second&&!S.list.length){o.classList.remove('open');try{goMain()}catch(e){}if(!app.classList.contains('solo'))setPanel(false)}
   return r};
 try{layout();render()}catch(e){}
+})();
+</script>
+
+<!-- ══ 하단 끝 한 줄 보기: 창 높이 190 이하(분할 맨 아래 좁은 칸)에서만 보임. 기존 코드는 그대로 ══ -->
+<style>
+#strip{display:none}
+body.stripon #app,body.stripon #modal,body.stripon #doneov{display:none !important}
+body.stripon #strip{display:flex;position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#fff;padding:8px;flex-direction:column;gap:6px;font-family:system-ui,'Noto Sans KR',sans-serif;color:#111827}
+#strip .srow{flex:1;min-height:0;display:flex;gap:6px}
+#strip .srow>*{border-radius:8px;min-width:0;white-space:nowrap}
+#strip .snm{flex:0 0 17%;min-width:96px;border:2px solid #1f2937;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;overflow:hidden}
+#strip .snm b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+#strip .snm.empty{border:1.5px dashed #94a3b8;color:#374151;font-size:17px;font-weight:800;background:#fff}
+#strip .sadd{border:0;background:none;font-size:13px;font-weight:800;color:#2563eb;padding:2px 6px;cursor:pointer}
+#strip .sc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.2;text-align:center;padding:0 4px;overflow:hidden;font-size:17px}
+#strip .sc small{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#strip .sc.todo{background:#f3f4f6 !important;color:#9ca3af !important}
+#strip .sph{flex:1;background:#f3f4f6;color:#6b7280;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px}
+#strip .smsg{flex:1;background:#fff7d6;border:2px solid #e0a800;color:#7a4b00;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:800;padding:0 8px;white-space:normal;text-align:center;line-height:1.25}
+#strip .smsg b{font-size:30px;line-height:1}
+#strip .stabs{flex:none;height:36px;display:flex;gap:6px}
+#strip .stab{flex:1;border:1.5px solid #c5ccd6;border-radius:8px;background:#fff;color:#374151;font-size:16px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;cursor:pointer}
+#strip .stab.on{border:2.5px solid #1f2937;color:#111827}
+#strip .stab.add{flex:0 0 124px;border:1.5px dashed #94a3b8}
+</style>
+<div id="strip" role="region" aria-label="선택한 종목 한 줄 보기"></div>
+<script>
+(function(){
+const STRIP_H=190,MSG_MS=6000;
+let msgOn=false,msgT=0;
+const $s=document.getElementById('strip');
+const on=()=>document.getElementById('app').classList.contains('only')&&innerHeight<=STRIP_H;
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function addNow(){
+  /* 비어 있는 측정자가 이미 있으면 또 만들지 않고 안내만 */
+  const last=S.list[S.list.length-1];
+  const blank=last&&last.sel.every(v=>v===null)&&!last.name&&!last.age&&!last.sex;
+  if(!blank&&S.list.length<2){try{addPerson()}catch(e){}}
+  else if(blank){S.cur=S.list.length-1;try{commit()}catch(e){}}
+  msgOn=true;clearTimeout(msgT);msgT=setTimeout(()=>{msgOn=false;paint()},MSG_MS);paint()}
+function cells(m){
+  const cs=catsOf(m),f=document.createDocumentFragment();
+  if(!cs.length){f.append(mk('div','sph','종목 선택 없음 · 화면을 위로 올리면 등급 기준을 볼 수 있어요'));return f}
+  cs.forEach((c,i)=>{const v=m.sel[i],d=mk('div','sc'+(v===null||v===undefined?' todo':''));
+    if(v===null||v===undefined){d.append(document.createTextNode(c.tag),mk('small',null,'선택 전'))}
+    else{d.style.background=c.bg;d.style.color=c.color;d.append(document.createTextNode(c.tag),mk('small',null,c.items[v].alt||c.items[v].name))}
+    f.append(d)});
+  return f}
+function paint(){
+  const s=on();document.body.classList.toggle('stripon',s);if(!s){$s.textContent='';return}
+  $s.textContent='';
+  const L=S.list;
+  if(!L.length){const r=mk('div','srow'),a=mk('button','snm empty','+ 추가');a.type='button';a.onclick=addNow;
+    r.append(a,msgOn?(()=>{const g=mk('div','smsg');g.append(mk('b',null,'↑'),document.createTextNode('화면을 위로 올려 종목선택을 진행하세요'));return g})():mk('div','sph','선택한 종목이 여기에 보여요'));
+    $s.append(r);return}
+  const m=L[Math.min(S.cur,L.length-1)];
+  if(L.length>1){
+    const t=mk('div','stabs');
+    L.forEach((p,n)=>{const b=mk('button','stab'+(n===S.cur?' on':''),title(p));b.type='button';b.onclick=()=>{S.cur=n;try{commit()}catch(e){}};t.append(b)});
+    $s.append(t)}
+  const r=mk('div','srow');
+  if(L.length===1){const nm=mk('div','snm');nm.append(mk('b',null,title(m)));
+    if(L.length<2){const a=mk('button','sadd','+ 추가');a.type='button';a.onclick=addNow;nm.append(a)}
+    r.append(nm)}
+  if(msgOn){const g=mk('div','smsg');g.append(mk('b',null,'↑'),document.createTextNode('화면을 위로 올려 종목선택을 진행하세요'));r.append(g)}
+  else r.append(cells(m));
+  $s.append(r)}
+let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{try{paint()}catch(e){}})};
+new MutationObserver(go).observe(document.getElementById('res'),{childList:true,subtree:true});
+new MutationObserver(go).observe(document.getElementById('app'),{attributes:true,attributeFilter:['class']});
+addEventListener('resize',go);addEventListener('storage',go);
+go();setTimeout(go,300);
 })();
 </script>
 
