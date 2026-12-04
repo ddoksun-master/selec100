@@ -702,7 +702,7 @@ const CATS_ALL={adult:CATS_ADULT,teen:CATS_TEEN,none:[]};
 let CATS=CATS_ADULT,CURSET='adult';
 const GL={kid:'유소년',teen:'청소년',adult:'성인',senior:'어르신'};
 /* 연령대: 만 11~12 유소년, 13~18 청소년, 19~64 성인, 65 이상 어르신. 나이 없음은 ''(성인 기본값), 11세 미만은 'x'(기준 없음) */
-const grpOf=m=>{const a=parseInt(m.age,10);if(m.age===''||m.age==null||!(a>=0))return '';return a<11?'x':a<=12?'kid':a<=18?'teen':a<=64?'adult':'senior'};
+const grpOf=m=>{const a=parseInt(m.age,10);if(m.age===''||m.age==null||!(a>=0))return m.g||'';return a<11?'x':a<=12?'kid':a<=18?'teen':a<=64?'adult':'senior'};
 /* 종목 선택이 있는 연령대: 성인(기본)·청소년. 유소년·어르신·11세 미만은 선택 없이 등급표만 */
 const setOf=m=>{const g=grpOf(m);return g==='teen'?'teen':(g==='kid'||g==='senior'||g==='x')?'none':'adult'};
 const catsOf=m=>CATS_ALL[setOf(m)];
@@ -716,11 +716,11 @@ let DIM=true; let STILL=true; /* 고른 뒤 나머지 카드: 흐리게 켬, 동
 let SIDE='all'; /* 가로 전체 요약에서 설명을 옆에 두는 칸: 'cardio' | 'all' */
 let LABEL='종목'; /* '' → "1. 심폐지구력", '종목' → "종목1. 심폐지구력" */
 const $=id=>document.getElementById(id);
-const blank=no=>({no,name:'',age:'',sex:'',set:'adult',sel:[null,null,null]});
+const blank=no=>({no,name:'',age:'',sex:'',g:'',set:'adult',sel:[null,null,null]});
 function clean(d){
   if(!d||!Array.isArray(d.list))return {list:[],cur:0,panel:true,view:'tabs'};
   const list=d.list.slice(0,2).map((p,n)=>{
-    const m={no:p.no===1||p.no===2?p.no:n+1,name:String(p.name||''),age:String(p.age||''),sex:String(p.sex||''),set:p.set||'adult',sel:[]};
+    const m={no:p.no===1||p.no===2?p.no:n+1,name:String(p.name||''),age:String(p.age||''),sex:String(p.sex||''),g:['kid','teen','senior'].includes(p.g)?p.g:'',set:p.set||'adult',sel:[]};
     if(m.set===setOf(m))m.sel=catsOf(m).map((c,i)=>p.sel&&c.items[p.sel[i]]?p.sel[i]:null);
     norm(m);return m});
   return {list,cur:d.cur===1&&list.length>1?1:0,panel:d.panel===undefined?true:!!d.panel,view:d.view==='min'?'min':'tabs'};
@@ -927,7 +927,7 @@ $('fa').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'');
 $('form').onsubmit=e=>{e.preventDefault();NEWP=false;const n=edit,mm=S.list[edit],pv=setOf(mm);Object.assign(mm,{name:$('fn').value.trim(),age:$('fa').value,sex});if(window.afterAge)afterAge(mm,pv);closeForm();commit()};
 $('side').onclick=()=>setPanel($('app').classList.contains('solo'));
 /* 정보 창은 '닫기'·'완료'만 (삭제는 카드의 삭제로) */
-$('del').onclick=()=>{if(NEWP&&edit!==null&&S.list[edit]){const ex=S.list[edit];if(!(ex.name||ex.age||ex.sex)){S.list.splice(edit,1);S.cur=Math.max(0,Math.min(PREVCUR,S.list.length-1));step=S.list[S.cur]?firstOpen(S.list[S.cur]):0}}NEWP=false;closeForm();commit()};
+$('del').onclick=()=>{if(NEWP&&edit!==null&&S.list[edit]){const ex=S.list[edit];if(!(ex.name||ex.age||ex.sex||ex.g)){S.list.splice(edit,1);S.cur=Math.max(0,Math.min(PREVCUR,S.list.length-1));step=S.list[S.cur]?firstOpen(S.list[S.cur]):0}}NEWP=false;closeForm();commit()};
 /* 전체화면: 선택+결과 / 작게 줄이면: 결과만 */
 /* 분할화면 고정: 창 크기와 상관없이 결과 칸(분할 화면)만 보임. 되돌리기 버튼으로 해제 */
 let FORCE=false;try{FORCE=sessionStorage.getItem('select-force')==='1'}catch(e){}
@@ -2020,72 +2020,100 @@ try{layout();render()}catch(e){}
 })();
 </script>
 
-<!-- ══ 한줄보기: 위 버튼 줄의 '한줄보기'를 누르면 '추가 줄 + 종목 줄'만 화면 하단(또는 상단)에 한 줄칸으로 보임. 기존 코드는 그대로 ══ -->
+<!-- ══ A안 상단 버튼 · 추가 드롭다운 · 한줄보기(위·아래 동시, 분할화면이 되면 자동 해제) ══ -->
 <style>
-#app#app#app #bar .vt.oneb,#app#app#app #bar .vt.oneb1{box-sizing:border-box;height:32px!important;flex:none;align-self:center;margin:0 0 0 6px!important;padding:0 12px!important;border:0!important;border-radius:8px!important;background:#1e3a8a!important;color:#fff!important;font-size:13px!important;font-weight:800;line-height:32px;box-shadow:none!important}
-#app#app#app #bar .vt.oneb.pos{background:#fff!important;color:#1e3a8a!important;box-shadow:inset 0 0 0 1.5px #1e3a8a!important}
-body.one1 #app#app#app #bar .vt.oneb{height:40px!important;line-height:36px;font-size:16px!important;border-radius:10px!important;padding:0 14px!important;margin:0 0 0 6px!important;border:2px solid #1e3a8a!important;box-shadow:none!important}
-body.one1 #app#app#app #bar .vt.oneb.pos{background:#fff!important;color:#1e3a8a!important}
-body.one1 #app#app#app #bar .tools{margin:0 0 0 6px!important}
-body.one1 #app#app#app #bar .tools .act{height:40px!important;min-width:0;padding:0 14px;border-radius:10px;font-size:16px;line-height:1;border:2px solid #fca5a5 !important;background:#fff}
-body.one1 #doneov,body.one1 #dvr{display:none !important}
-#oneres{display:none}
+/* ── A안: 선 없이 채움만 (상단 버튼 줄) */
+#app#app#app #bar .tab,#app#app#app #bar .add.top{height:36px!important;border:0!important;border-radius:8px!important;background:#eef0f3!important;color:#6b7280!important;box-shadow:none!important}
+#app#app#app #bar .tab.on{background:#1f2937!important;color:#fff!important}
+#app#app#app #bar .add.top{color:#374151!important}
+#app#app#app #bar .tools .act{height:36px!important;min-width:0!important;padding:0 12px!important;border:0!important;background:none!important;color:#dc2626!important;font-size:14px!important;font-weight:800;border-radius:8px!important}
+#app#app#app #bar .tools .act.arm{background:#dc2626!important;color:#fff!important}
+#app#app#app #bar .vt:not(.spl):not(.oneb1){height:36px!important;padding:0 12px!important;border:0!important;background:none!important;color:#1f2937!important;font-size:14px!important;font-weight:800;border-radius:8px!important}
+#app#app#app #bar .vt.oneb1{height:36px!important;padding:0 14px!important;border:0!important;background:#1e3a8a!important;color:#fff!important;font-size:14px!important;font-weight:800;border-radius:8px!important;box-shadow:none!important}
+/* ── + 추가 드롭다운 */
+#addmenu{position:fixed;z-index:60;min-width:170px;background:#fff;border-radius:12px;box-shadow:0 6px 22px #0004;padding:6px;display:none;flex-direction:column;gap:4px}
+#addmenu.open{display:flex}
+#addmenu button{height:44px;border:0;border-radius:8px;background:#eef0f3;font:inherit;font-size:17px;font-weight:800;color:#1f2937;text-align:left;padding:0 16px}
+#addmenu button:active{background:#1f2937;color:#fff}
+/* ── 한줄보기: 위·아래 두 줄이 한꺼번에 */
 body.one1{background:#f3f4f6}
-body.one1 #dvc,body.one1 #folder,body.one1 #foot,body.one1 #res,body.one1 #side,body.one1 #note,body.one1 #popbar{display:none !important}
-body.one1 #app#app#app{left:0;right:auto;width:100%;height:118px;flex-direction:column}
-body.one1.onebt #app#app#app{top:auto;bottom:0;border-top:5px solid #111;box-shadow:0 -4px 12px #0003}
-body.one1.onetp #app#app#app{top:0;bottom:auto;border-bottom:5px solid #111;box-shadow:0 4px 12px #0003}
-body.one1 #app#app#app #pick{display:flex !important;flex:1 1 auto;padding:8px;gap:6px;background:#fff;height:100%}
-body.one1 #app#app#app #bar{height:44px;flex:none;gap:6px;align-items:center}
-body.one1 #app#app#app #bar .tab,body.one1 #app#app#app #bar .add.top,body.one1 #app#app#app #bar .tools>*,body.one1 #app#app#app #bar .vt.onex{box-sizing:border-box;height:44px!important;min-height:44px;min-width:88px;margin:0!important;padding:0 12px!important;border-width:2px!important;border-style:solid!important;border-radius:10px!important;font-size:16px!important;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;white-space:nowrap}
-body.one1 #app#app#app #bar .tools{display:flex;margin:0!important;height:44px}
-body.one1 #app#app#app #bar .vt.onex{border-color:#1e3a8a!important}
-body.one1 #app#app#app #bar .vt.onex.pos{background:#fff!important;color:#1e3a8a!important}
-body.one1 #app#app#app #bar .vt.onex:not(.pos){background:#1e3a8a!important;color:#fff!important}
-body.one1 #doneov{display:none!important}
-body.one1 #app#app#app #bar .vt:not(.onex){display:none}
-body.one1 #oneres{display:flex;flex:1;min-height:0;gap:6px}
-#oneres>div{flex:1;min-width:0;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 6px;overflow:hidden}
-#oneres i{flex:none;font-style:normal;font-weight:700;color:#1f2937;background:#fff;box-shadow:inset 0 0 0 2px var(--mid);border-radius:5px;padding:3px 8px;font-size:14px}
-#oneres strong{font-size:19px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
-#oneres .none{background:#f3f4f6;color:#6b7280;font-weight:700;font-size:17px}
-#oneres .msg1{flex:1;background:#fff7d6;border:2px solid #e0a800;color:#7a4b00;font-weight:800;font-size:19px;gap:10px}
-#oneres .msg1 b{font-size:28px}
+body.one1 #app,body.one1 #dvc,body.one1 #folder,body.one1 #foot,body.one1 #res,body.one1 #side,body.one1 #note,body.one1 #popbar,body.one1 #doneov,body.one1 #dvr{display:none!important}
+.os{display:none;position:fixed;left:0;right:0;height:118px;background:#fff;z-index:30;padding:8px 12px;flex-direction:column;gap:6px}
+body.one1 .os{display:flex}
+#os-top{top:0;border-bottom:5px solid #111;box-shadow:0 4px 12px #0003}
+#os-bot{bottom:0;border-top:5px solid #111;box-shadow:0 -4px 12px #0003}
+.os-bar{height:44px;flex:none;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.os-bar button{height:40px;border:0;border-radius:8px;font:inherit;font-weight:800;font-size:16px;padding:0 14px;background:#eef0f3;color:#6b7280;touch-action:manipulation}
+.os-bar .fs{width:40px;padding:0;border-radius:50%;background:#1e3a8a;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.os-bar .nm.on{background:#1f2937;color:#fff}
+.os-bar .ad{color:#374151}
+.os-bar .dl{background:none;color:#dc2626}
+.os-bar .dl.arm{background:#dc2626;color:#fff}
+.os-res{display:flex;flex:1;min-height:0;gap:6px}
+.os-res>div{flex:1;min-width:0;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 6px;overflow:hidden}
+.os-res i{flex:none;font-style:normal;font-weight:700;color:#1f2937;background:var(--mid);border-radius:5px;padding:3px 8px;font-size:14px}
+.os-res strong{font-size:19px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.os-res .none{background:#f3f4f6;color:#6b7280;font-weight:700;font-size:17px}
+.os-res .msg1{flex:1;background:#fff7d6;color:#7a4b00;font-weight:800;font-size:18px}
 </style>
 <script>
 (function(){
 let ONE=null,msgOn=false,msgT=0;
-try{const v=sessionStorage.getItem('select-one');if(v==='bt'||v==='tp')ONE=v}catch(e){}
-function apply(){
-  document.body.classList.toggle('one1',!!ONE);document.body.classList.toggle('onebt',ONE==='bt');document.body.classList.toggle('onetp',ONE==='tp');
-  try{ONE?sessionStorage.setItem('select-one',ONE):sessionStorage.removeItem('select-one')}catch(e){}
-  paint()}
+try{if(sessionStorage.getItem('select-one'))ONE='both'}catch(e){}
+const IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+function mkBox(id){const d=document.createElement('div');d.id=id;d.className='os';document.body.append(d);return d}
+const top=mkBox('os-top'),bot=mkBox('os-bot');
+/* + 추가 드롭다운 */
+const menu=document.createElement('div');menu.id='addmenu';document.body.append(menu);
+[['adult','성인'],['teen','청소년'],['kid','유소년'],['senior','어르신']].forEach(([k,t])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=e=>{e.stopPropagation();pickGroup(k)};menu.append(b)});
+function closeMenu(){menu.classList.remove('open')}
+function toggleMenu(btn,dir){
+  if(menu.classList.contains('open')){closeMenu();return}
+  menu.classList.add('open');const r=btn.getBoundingClientRect(),mw=menu.offsetWidth;
+  menu.style.left=Math.max(6,Math.min(r.left,innerWidth-mw-6))+'px';
+  if(dir==='up'){menu.style.top='auto';menu.style.bottom=(innerHeight-r.top+6)+'px'}
+  else{menu.style.bottom='auto';menu.style.top=(r.bottom+6)+'px'}}
+document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!e.target.closest('.add.top,.os .ad'))closeMenu()},true);
+addEventListener('resize',closeMenu);
+function pickGroup(k){
+  closeMenu();const quiet=!!ONE;
+  addPerson(undefined,undefined,quiet);
+  const m=S.list[S.list.length-1];if(!m)return;
+  m.g=k==='adult'?'':k;commit();
+  try{if(!quiet&&$('modal').classList.contains('open'))$('ft').textContent=title(m)+' 정보'}catch(e){}
+  if(ONE){msgOn=true;clearTimeout(msgT);msgT=setTimeout(()=>{msgOn=false;paint()},6000);paint()}}
+/* 일반 화면 상단의 + 추가 → 드롭다운 */
+$('bar').addEventListener('click',e=>{const t=e.target.closest('.add.top');if(!t||ONE)return;e.stopPropagation();e.preventDefault();toggleMenu(t,'dn')},true);
+/* 한줄보기 */
 const sd=window.showDone;if(typeof sd==='function')window.showDone=function(){if(document.body.classList.contains('one1'))return;return sd.apply(this,arguments)};
-window.setOne=function(v){ONE=v;msgOn=false;apply();try{if(ONE&&window.closeDone)closeDone()}catch(e){}try{lastW=0;layout();render()}catch(e){}};
-function ob(label,cls,fn){const b=document.createElement('button');b.type='button';b.className='vt oneb onex '+(cls||'');b.textContent=label;b.onclick=fn;return b}
-let box=null;
-function paint(){
-  const tabs=document.getElementById('tabs'),pick=document.getElementById('pick');if(!tabs||!pick)return;
-  if(!box){box=document.createElement('div');box.id='oneres';pick.append(box)}
-  if(ONE&&!tabs.querySelector('.onex')){
-    tabs.append(ob(ONE==='bt'?'▲ 위로':'▼ 아래로','pos',()=>setOne(ONE==='bt'?'tp':'bt')),ob('전체화면','',()=>setOne(null)))}
-  if(!ONE)return;
+function apply(){document.body.classList.toggle('one1',!!ONE);
+  try{ONE?sessionStorage.setItem('select-one','both'):sessionStorage.removeItem('select-one')}catch(e){}
+  closeMenu();paint()}
+window.setOne=function(v){ONE=v?'both':null;msgOn=false;apply();try{if(ONE&&window.closeDone)closeDone()}catch(e){}try{lastW=0;layout();render()}catch(e){}};
+function build(box,pos){
   box.textContent='';
-  if(msgOn){const g=document.createElement('div');g.className='msg1';const a=document.createElement('b');a.textContent='↑';g.append(a,document.createTextNode('화면을 위로 올려 종목선택을 진행하세요'));box.append(g);return}
-  const m=S.list[Math.min(S.cur,S.list.length-1)];
-  if(!m){const n=document.createElement('div');n.className='none';n.textContent='+ 추가를 눌러 측정자를 만드세요';box.append(n);return}
-  const cs=catsOf(m);
-  if(!cs.length){const n=document.createElement('div');n.className='none';n.textContent='종목 선택 없음 · 전체화면에서 등급 기준을 확인하세요';box.append(n);return}
-  cs.forEach((c,i)=>{const v=m.sel[i],d=document.createElement('div');d.style.setProperty('--soft',c.soft);d.style.setProperty('--mid',c.mid);
-    const t=document.createElement('i');t.textContent=c.tag;const s=document.createElement('strong');
-    if(v===null||v===undefined){s.textContent='—';s.style.color='#9ca3af'}else s.textContent=c.items[v].alt||c.items[v].name;
-    d.append(t,s);box.append(d)})}
-/* + 추가를 누르면 안내 */
-document.getElementById('bar').addEventListener('click',e=>{if(ONE&&e.target.closest('.add.top')){msgOn=true;clearTimeout(msgT);msgT=setTimeout(()=>{msgOn=false;paint()},6000);setTimeout(paint,0)}},true);
+  const bar=el('div','os-bar'),p=S.list[Math.min(S.cur,S.list.length-1)];
+  const fs=btn('fs',null,()=>setOne(null));fs.innerHTML=IC;fs.setAttribute('aria-label','전체화면');bar.append(fs);
+  S.list.forEach((m,n)=>bar.append(btn('nm'+(n===S.cur?' on':''),(catsOf(m).length&&done(m)?'✓ ':'')+title(m),()=>pickPerson(n))));
+  if(S.list.length<2){const a=btn('ad','+ 추가',()=>{});a.onclick=()=>toggleMenu(a,pos==='bot'?'up':'dn');bar.append(a)}
+  if(p){const on=armed===p.no;bar.append(btn('dl'+(on?' arm':''),on?'한 번 더':'삭제',()=>finish(p)))}
+  const res=el('div','os-res');
+  if(msgOn){res.append(el('div','msg1','왼쪽 ⤢ 전체화면에서 종목을 선택하세요'))}
+  else if(!p){res.append(el('div','none','+ 추가를 눌러 측정자를 만드세요'))}
+  else{const cs=catsOf(p);
+    if(!cs.length)res.append(el('div','none','종목 선택 없음 · 전체화면에서 등급 기준을 확인하세요'));
+    else cs.forEach((c,i)=>{const v=p.sel[i],d=el('div');d.style.setProperty('--soft',c.soft);d.style.setProperty('--mid',c.mid);
+      const s=el('strong',null,(v===null||v===undefined)?'—':(c.items[v].alt||c.items[v].name));if(v===null||v===undefined)s.style.color='#9ca3af';
+      d.append(el('i',null,c.tag),s);res.append(d)})}
+  box.append(bar,res)}
+function paint(){if(!ONE)return;build(top,'top');build(bot,'bot')}
 let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{try{paint()}catch(e){}})};
-new MutationObserver(go).observe(document.getElementById('tabs'),{childList:true});
-new MutationObserver(go).observe(document.getElementById('res'),{childList:true,subtree:true});
-apply();
+new MutationObserver(go).observe($('tabs'),{childList:true});
+new MutationObserver(go).observe($('res'),{childList:true,subtree:true});
+/* 레이아웃 크기를 조절해 분할화면이 되면 한줄보기 자동 해제 */
+const l0=layout;layout=function(){const r=l0.apply(this,arguments);try{if(ONE&&$('app').classList.contains('only'))setOne(null)}catch(e){}return r};
+try{if(ONE&&$('app').classList.contains('only'))setOne(null);else apply()}catch(e){apply()}
 })();
 </script>
 
