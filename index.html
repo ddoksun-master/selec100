@@ -2019,7 +2019,7 @@ try{layout();render()}catch(e){}
 })();
 </script>
 
-<!-- ══ 하단 끝 한 줄 보기: 창 높이 190 이하(분할 맨 아래 좁은 칸)에서만 보임. 기존 코드는 그대로 ══ -->
+<!-- ══ 하단 끝 한 줄 보기: 세로 화면(폭 800 이하)에서 창 높이 150 이하(분할 맨 아래 좁은 칸)에서만 보임. 기존 코드는 그대로 ══ -->
 <style>
 #strip{display:none}
 body.stripon #app,body.stripon #modal,body.stripon #doneov{display:none !important}
@@ -2027,27 +2027,27 @@ body.stripon #strip{display:flex;position:fixed;left:0;top:0;right:0;bottom:0;z-
 #strip .srow{flex:1;min-height:0;display:flex;gap:6px}
 #strip .srow>*{border-radius:8px;min-width:0;white-space:nowrap}
 #strip .snm{flex:0 0 17%;min-width:96px;border:2px solid #1f2937;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;overflow:hidden}
-#strip .snm b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-#strip .snm.empty{border:1.5px dashed #94a3b8;color:#374151;font-size:17px;font-weight:800;background:#fff}
-#strip .sadd{border:0;background:none;font-size:13px;font-weight:800;color:#2563eb;padding:2px 6px;cursor:pointer}
-#strip .sc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.2;text-align:center;padding:0 4px;overflow:hidden;font-size:17px}
-#strip .sc small{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#strip .snm b{font-size:clamp(17px,7.5vh,30px);max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+#strip .snm.empty{border:1.5px dashed #94a3b8;color:#374151;font-size:clamp(17px,7vh,28px);font-weight:800;background:#fff}
+#strip .sadd{border:0;background:none;font-size:clamp(13px,4.6vh,20px);font-weight:800;color:#2563eb;padding:2px 6px;cursor:pointer}
+#strip .sc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.2;text-align:center;padding:0 4px;overflow:hidden;font-size:clamp(17px,8vh,34px)}
+#strip .sc small{font-size:clamp(13px,5.6vh,24px);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #strip .sc.todo{background:#f3f4f6 !important;color:#9ca3af !important}
-#strip .sph{flex:1;background:#f3f4f6;color:#6b7280;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px}
-#strip .smsg{flex:1;background:#fff7d6;border:2px solid #e0a800;color:#7a4b00;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:800;padding:0 8px;white-space:normal;text-align:center;line-height:1.25}
-#strip .smsg b{font-size:30px;line-height:1}
-#strip .stabs{flex:none;height:36px;display:flex;gap:6px}
-#strip .stab{flex:1;border:1.5px solid #c5ccd6;border-radius:8px;background:#fff;color:#374151;font-size:16px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;cursor:pointer}
+#strip .sph{flex:1;background:#f3f4f6;color:#6b7280;font-weight:600;font-size:clamp(17px,6vh,26px);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px}
+#strip .smsg{flex:1;background:#fff7d6;border:2px solid #e0a800;color:#7a4b00;display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(20px,7vh,32px);font-weight:800;padding:0 8px;white-space:normal;text-align:center;line-height:1.25}
+#strip .smsg b{font-size:clamp(30px,11vh,52px);line-height:1}
+#strip .stabs{flex:none;height:clamp(36px,14vh,56px);display:flex;gap:6px}
+#strip .stab{flex:1;border:1.5px solid #c5ccd6;border-radius:8px;background:#fff;color:#374151;font-size:clamp(16px,6vh,24px);font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;cursor:pointer}
 #strip .stab.on{border:2.5px solid #1f2937;color:#111827}
 #strip .stab.add{flex:0 0 124px;border:1.5px dashed #94a3b8}
 </style>
 <div id="strip" role="region" aria-label="선택한 종목 한 줄 보기"></div>
 <script>
 (function(){
-const STRIP_H=190,MSG_MS=6000;
+const STRIP_H=150,MSG_MS=6000;
 let msgOn=false,msgT=0;
 const $s=document.getElementById('strip');
-const on=()=>document.getElementById('app').classList.contains('only')&&innerHeight<=STRIP_H;
+const on=()=>document.getElementById('app').classList.contains('only')&&innerHeight<=STRIP_H&&innerWidth<=800&&innerWidth>=innerHeight*3;
 function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function addNow(){
   /* 비어 있는 측정자가 이미 있으면 또 만들지 않고 안내만 */
