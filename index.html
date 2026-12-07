@@ -2238,5 +2238,173 @@ try{if(ONE&&$('app').classList.contains('only'))setOne(null);else apply()}catch(
 <style id="glab-css">
 #app#app#app .card.cin-open>.head .glab{flex:none;align-self:center;font-size:18px;font-weight:900;color:#111827;padding:0 0 0 6px;margin-right:auto}
 </style>
+<style id="edit-css">
+#doneov #dvr.ed{display:block;margin:18px auto 0;height:60px;min-width:180px;padding:0 40px;border:0;border-radius:14px;background:#1e40af;color:#fff;font-size:24px;font-weight:900;text-decoration:none;box-shadow:0 4px 12px rgba(30,64,175,.35);cursor:pointer;touch-action:manipulation}
+#doneov #dvr.ed:active{transform:scale(.97);background:#1e3a8a}
+</style>
+<script>
+/* 선택완료 화면 가운데 '수정' 버튼: 성인·청소년만. 누르면 안내를 닫고 종목1부터 다시 고름 */
+(function(){
+const o=document.getElementById('doneov'),b=document.getElementById('dvr');
+if(!o||!b)return;
+const can=m=>{if(!m)return false;const g=grpOf(m);return g===''||g==='adult'||g==='teen'};
+function paint(){if(!o.classList.contains('open'))return;
+  const e=can(S.list[S.cur]);b.classList.toggle('ed',e);
+  const t=e?'수정':'재선택';if(b.textContent!==t)b.textContent=t}
+new MutationObserver(paint).observe(o,{attributes:true,attributeFilter:['class']});
+b.addEventListener('click',()=>{if(!b.classList.contains('ed'))return;try{step=0;render()}catch(e){}});
+})();
+</script>
+<style id="zoom-lbl">
+/* 축소/확대 버튼: 이름 표시 · 종목간단히/자세히 버튼과 같은 연한 파랑 + 같은 사각 모양 */
+#app#app#app#app #bar .vt.oneb1{width:auto!important;min-width:0;height:40px!important;padding:0 12px 0 36px!important;border-radius:10px!important;font-size:0!important;color:#9a3412!important;display:inline-flex!important;align-items:center;margin:0 4px 0 0!important;
+  background:#ffedd5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239a3412' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7'/%3E%3C/svg%3E") 12px center/18px no-repeat!important}
+#app#app#app#app #bar .vt.oneb1::after{content:"축소";font-size:15px;font-weight:800;color:#9a3412;line-height:1}
+body .os-bar .fs,body .os-row .fs{width:auto;min-width:0;height:40px;padding:0 12px;border-radius:10px;background:#ffedd5;color:#9a3412;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body .os-bar .fs svg,body .os-row .fs svg{width:18px;height:18px}
+body .os-bar .fs::after,body .os-row .fs::after{content:"확대";font-size:15px;font-weight:800;color:#9a3412;line-height:1}
+</style>
+<style id="cardx-css">
+/* 카드 안 X 버튼: 측정완료/삭제 글자 버튼 대신 */
+#app#app#app#app#app #res .act.del{display:none!important}
+#res .cardx{flex:none;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:#6b7280;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+#res .cardx svg{width:22px;height:22px}
+#res .cardx:active{background:#e5e7eb;color:#111827}
+</style>
+<script>
+(function(){
+const res=document.getElementById('res');if(!res)return;
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function add(){res.querySelectorAll('.card').forEach(card=>{
+  const hd=card.querySelector(':scope>.head');if(!hd||hd.querySelector(':scope>.cardx'))return;
+  const b=document.createElement('button');b.type='button';b.className='cardx';b.setAttribute('aria-label','이 카드 삭제');b.innerHTML=X;
+  b.onclick=e=>{e.stopPropagation();e.preventDefault();
+    const cs=[...res.querySelectorAll('.card')],i=cs.indexOf(card);
+    const m=S.list.length===cs.length?S.list[i]:S.list[S.cur];if(!m)return;
+    finish(m);if(S.list.includes(m)&&armed===m.no)finish(m)};
+  hd.appendChild(b)})}
+new MutationObserver(add).observe(res,{childList:true,subtree:true});add();
+})();
+</script>
+<style id="barx-css">
+/* 삭제는 회원 카드(칩) 안의 X 로 */
+#app#app#app#app#app #bar .tools{display:none!important}
+body .os-bar .dl,body .os-row .dl{display:none!important}
+body .os-row .nm{width:124px}
+.chipx{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 -6px 0 8px;border-radius:7px;vertical-align:middle;flex:none;cursor:pointer;touch-action:manipulation}
+.chipx svg{width:16px;height:16px;pointer-events:none}
+.chipx:active{background:rgba(127,127,127,.3)}
+.os-row .nm{display:inline-flex;align-items:center;justify-content:center}
+</style>
+<script>
+(function(){
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+let q=0;
+const personOf=chip=>{
+  const row=chip.closest('.os-row');
+  if(row){const rows=[...row.parentElement.querySelectorAll(':scope>.os-row')];return S.list[rows.indexOf(row)]}
+  const sel=chip.closest('.os-bar')?'.nm':'.tab',chips=[...chip.parentElement.querySelectorAll(':scope>'+sel)],i=chips.indexOf(chip);
+  return S.list[i>=0?i:S.cur]};
+function inject(){q=0;
+  document.querySelectorAll('#bar .tab.on, .os-bar .nm.on, .os-row .nm').forEach(chip=>{
+    if(chip.querySelector(':scope>.chipx'))return;
+    const x=document.createElement('span');x.className='chipx';x.setAttribute('role','button');x.setAttribute('aria-label','이 카드 삭제');x.innerHTML=X;
+    x.onclick=e=>{e.stopPropagation();e.preventDefault();
+      const m=personOf(chip);if(!m)return;
+      finish(m);if(S.list.includes(m)&&armed===m.no)finish(m)};
+    chip.appendChild(x)})}
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(inject)}).observe(document.body,{childList:true,subtree:true});
+inject();
+})();
+</script>
+<style id="tall3-css">
+/* 세로 전체화면: 종목 카드 높이는 심폐지구력 3칸 기준 (2종목 종류도 같은 높이, 위에서부터) */
+#app#app#app#app#app#app#app.tall:not(.only)[data-view=tabs] #cols .col.on{grid-template-rows:repeat(3,minmax(0,1fr))!important;align-content:start}
+#app#app#app#app#app#app#app.solo.tall:not(.only)[data-view=tabs] #cols .col.on{grid-template-rows:repeat(3,minmax(0,1fr))!important;align-content:start}
+/* 2명일 때 상단 1번·2번 카드(칩): 같은 크기·같은 글자 위치, 선택돼도 안 움직임 */
+#app#app#app#app #tabs:has(.tab~.tab) .tab{box-sizing:border-box;width:168px!important;min-width:168px!important;max-width:168px!important;justify-content:flex-start!important;text-align:left;padding:0 40px 0 12px!important;position:relative;display:inline-flex!important;align-items:center;gap:5px}
+#app#app#app#app #tabs:has(.tab~.tab) .tab:not(:has(>.chk))::before{content:"";flex:none;width:var(--chkw,18px)}
+#app#app#app#app #tabs:has(.tab~.tab) .tab .chipx{position:absolute;right:6px;top:50%;margin:0;transform:translateY(-50%)}
+</style>
+<script>
+/* 체크 표시 폭만큼 빈칸을 비워 두어 이름 위치를 맞춤 */
+(function(){const set=()=>{const c=document.querySelector('#bar .tab>.chk');if(c){const r=c.getBoundingClientRect();if(r.width)document.documentElement.style.setProperty('--chkw',Math.round(r.width)+'px')}};
+new MutationObserver(set).observe(document.body,{childList:true,subtree:true});set()})();
+</script>
+<style id="os-align-css">
+/* 축소(한줄보기) 2명: 1번 줄 '확대' 버튼 폭만큼 2번 줄 빈칸을 같게 → 두 줄 카드 위치 일치 */
+body .os-row .fs,body .os-row .sp{box-sizing:border-box;width:84px!important;min-width:84px!important;max-width:84px;flex:none;padding:0}
+body .os-row .fs{justify-content:center}
+</style>
+<script>
+/* 선택을 다 마친 회원이 축소 화면에서 수정으로 가면 종목간단히(요약) 화면으로 */
+window.__toMin=function(m){try{const n=catsOf(m).length;if(m&&n&&m.sel.slice(0,n).every(v=>v!==null)&&VIEW!=='min'){VIEW='min';S.view='min';commit()}}catch(e){}};
+</script>
+<button type="button" id="onefix" hidden>수정</button>
+<style id="onefix-css">
+/* 축소(한줄보기) 화면 가운데의 작은 수정 버튼: 눌러 확대 화면(종목1)에서 다시 고름 */
+#onefix{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;height:44px;min-width:96px;padding:0 22px;border:0;border-radius:10px;background:#ffedd5;color:#9a3412;font-size:17px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;touch-action:manipulation}
+#onefix[hidden]{display:none}
+#onefix:active{background:#fed7aa}
+</style>
+<script>
+(function(){const b=document.getElementById('onefix');let q=0;
+function sync(){q=0;b.hidden=!(document.body.classList.contains('one1')&&S.list.length>0)}
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(sync)}).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+b.onclick=e=>{e.stopPropagation();const f=document.querySelector('.os-bar .fs, .os-row .fs');const m0=S.list[S.cur];if(f)f.click();window.__fromOne=true;window.__toMin(m0);try{step=0;render()}catch(_){}};
+sync()})();
+</script>
+<style id="swap-css">
+/* 세로 전체화면 + 카드 열림: 위=상단줄 · 카드 / 아래=종목선택 */
+#app#app#app.tall:not(.solo):not(.only) #pick{display:contents}
+#app#app#app.tall:not(.solo):not(.only) #bar{order:0;flex:none;margin:8px 12px 0}
+#app#app#app.tall:not(.solo):not(.only) #res{order:1;flex:3 1 0;margin-top:8px}
+#app#app#app.tall:not(.solo):not(.only) #folder{order:2;flex:7 1 0;min-height:0;margin:8px 12px 0}
+#app#app#app.tall:not(.solo):not(.only) #foot{order:3;flex:none;margin:0 12px 8px}
+#app#app#app.tall:not(.solo):not(.only)~#doneov{top:var(--rb,420px)!important;bottom:0!important}
+</style>
+<script>
+(function(){const r=document.getElementById('res');if(!r)return;
+const set=()=>document.documentElement.style.setProperty('--rb',Math.round(r.getBoundingClientRect().bottom)+'px');
+new ResizeObserver(set).observe(r);new MutationObserver(set).observe(document.getElementById('app'),{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+addEventListener('resize',set);set()})();
+</script>
+<style id="osedit-css">
+.os-res>div{cursor:pointer;touch-action:manipulation}
+.os-res>div:active{filter:brightness(.94)}
+</style>
+<script>
+/* 축소(한줄보기): 선택카드(심폐·민첩·순발 칸)를 누르면 그 회원·그 종류의 수정(확대 화면)으로 이동 */
+document.addEventListener('click',e=>{
+  const box=e.target.closest&&e.target.closest('.os-res>*');if(!box||!document.body.classList.contains('one1'))return;
+  const res=box.parentElement,kids=[...res.children];let i=kids.indexOf(box);if(box.classList.contains('none')||box.classList.contains('msg1'))i=0;
+  let n;const row=res.closest('.os-row');
+  if(row){n=[...row.parentElement.querySelectorAll(':scope>.os-row')].indexOf(row)}else n=Math.min(S.cur,S.list.length-1);
+  if(n<0||!S.list[n])return;
+  e.stopImmediatePropagation();e.preventDefault();
+  try{pickPerson(n)}catch(_){S.cur=n}
+  const f=document.querySelector('.os-bar .fs, .os-row .fs');if(f)f.click();window.__fromOne=true;window.__toMin(S.list[n]);
+  try{step=Math.max(0,i);render()}catch(_){}
+},true);
+</script>
+<style id="chipx-red">
+/* 이름 칩 옆 X: 빨간색 */
+.chipx{color:#dc2626!important}
+#bar .tab.on .chipx,.os-bar .nm.on .chipx,.os-row .nm.on .chipx{color:#ef4444!important}
+.chipx svg{stroke-width:3.4}
+</style>
+<script>
+/* 축소 → 수정으로 들어온 뒤 종목선택을 바꾸면(선택 완료) 다시 축소(한줄보기)로 돌아옴 */
+(function(){
+new MutationObserver(()=>{if(document.body.classList.contains('one1'))window.__fromOne=false}).observe(document.body,{attributes:true,attributeFilter:['class']});
+const sd=window.showDone;
+window.showDone=function(m){
+  if(window.__fromOne&&!document.body.classList.contains('one1')){
+    window.__fromOne=false;
+    setTimeout(()=>{const b=document.querySelector('#bar .vt.oneb1');if(b&&!document.body.classList.contains('one1'))b.click()},450);
+    return}
+  return sd.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>
