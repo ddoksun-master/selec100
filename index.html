@@ -2358,8 +2358,8 @@ sync()})();
 /* 세로 전체화면 + 카드 열림: 위=상단줄 · 카드 / 아래=종목선택 */
 #app#app#app.tall:not(.solo):not(.only) #pick{display:contents}
 #app#app#app.tall:not(.solo):not(.only) #bar{order:0;flex:none;margin:8px 12px 0}
-#app#app#app.tall:not(.solo):not(.only) #res{order:1;flex:3 1 0;margin-top:8px}
-#app#app#app.tall:not(.solo):not(.only) #folder{order:2;flex:7 1 0;min-height:0;margin:8px 12px 0}
+#app#app#app.tall:not(.solo):not(.only) #res{order:1;flex:1 1 0;margin-top:8px}
+#app#app#app.tall:not(.solo):not(.only) #folder{order:2;flex:1 1 0;min-height:0;margin:8px 12px 0}
 #app#app#app.tall:not(.solo):not(.only) #foot{order:3;flex:none;margin:0 12px 8px}
 #app#app#app.tall:not(.solo):not(.only)~#doneov{top:var(--rb,420px)!important;bottom:0!important}
 </style>
@@ -2404,6 +2404,107 @@ window.showDone=function(m){
     setTimeout(()=>{const b=document.querySelector('#bar .vt.oneb1');if(b&&!document.body.classList.contains('one1'))b.click()},450);
     return}
   return sd.apply(this,arguments)};
+})();
+</script>
+<script>
+/* 분할화면(카드만 보이는 창)에서 다시 전체화면으로 돌아오면 기본 축소(한줄보기) 화면으로 — 그려지기 전에 바로 전환 */
+(function(){const a=document.getElementById('app');if(!a)return;
+let was=a.classList.contains('only');
+const go=()=>{if(a.classList.contains('only')||document.body.classList.contains('one1'))return true;
+  const b=document.querySelector('#bar .vt.oneb1');if(b){b.click();return true}return false};
+new MutationObserver(()=>{const now=a.classList.contains('only');
+  if(was&&!now&&!go()){let n=0;const t=setInterval(()=>{if(go()||++n>10)clearInterval(t)},60)}
+  was=now}).observe(a,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style id="splittop-css">
+/* 분할화면(카드만 보이는 창): 전체화면의 상단 줄(회원 칩 · + 추가)을 그대로 유지 */
+@media (min-width:560px){
+#app#app#app.only:not(.r37){flex-direction:column!important}
+#app#app#app.only:not(.r37) #pick{display:flex!important;flex:none!important;width:auto;min-height:0;padding:8px 12px 0!important;background:transparent!important}
+#app#app#app.only:not(.r37) #res{flex:1 1 0!important;min-height:0;width:auto}
+#app#app#app.only:not(.r37) #folder,#app#app#app.only:not(.r37) #foot{display:none!important}
+#app#app#app#app#app#app.only:not(.r37) #bar .vt{display:none!important}
+}
+</style>
+<style id="onecard-css">
+body.one1 #dvc#dvc#dvc{display:flex!important;align-items:center;gap:5px;position:fixed;z-index:60;height:44px!important;padding:0 12px!important;color:#1e3a8a!important;font-size:15px!important;font-weight:800;background:none!important;box-shadow:none!important;border-radius:12px!important;left:auto!important;right:12px!important;top:6px!important}
+body.one1 #dvc#dvc#dvc::before{background:#1e3a8a!important}
+</style>
+<script id="onecard-js">
+(function(){
+var cb=document.getElementById('dvc');if(!cb)return;var WAS=false;
+cb.addEventListener('click',function(e){
+  WAS=cb.textContent==='카드 닫기'&&!document.body.classList.contains('one1');
+  if(!document.body.classList.contains('one1'))return;
+  e.stopImmediatePropagation();e.stopPropagation();
+  try{setOne(null)}catch(x){}
+  try{setPanel(true)}catch(x){}
+},true);
+cb.addEventListener('click',function(){if(!WAS)return;WAS=false;setTimeout(function(){try{if(S.list.length&&!document.body.classList.contains('one1')&&!document.getElementById('app').classList.contains('only'))setOne('bt')}catch(x){}},0)});
+function place(){
+  if(!document.body.classList.contains('one1')){if(cb.style.left||cb.style.width){['left','right','top','width','padding','justify-content'].forEach(function(p){cb.style.removeProperty(p)})}return}
+  cb.textContent='카드 열기';
+  var n=S.list.length;document.body.dataset.n=n;
+  var fs=document.querySelector('#os-top .fs'),rows=document.querySelectorAll('#os-top .os-row');
+  if(n>=2&&fs&&rows[1]){var r=fs.getBoundingClientRect(),r2=rows[1].getBoundingClientRect();
+    cb.style.setProperty('left',r.left+'px','important');cb.style.setProperty('right','auto','important');
+    cb.style.setProperty('top',(r2.top+(r2.height-44)/2)+'px','important');cb.style.setProperty('width',r.width+'px','important');cb.style.setProperty('padding','0','important');cb.style.setProperty('justify-content','center','important')}
+  else{['left','right','top','width','padding','justify-content'].forEach(function(p){cb.style.removeProperty(p)})}}setInterval(place,200);
+})();
+</script>
+<style id="hidefolder-css">
+/* 세로: 카드 열기 → 카드만 보이고 하단 종목선택 구역은 숨김 */
+#app#app#app#app.tall:not(.solo):not(.only) #folder,#app#app#app#app.tall:not(.solo):not(.only) #foot{display:none!important}
+#app#app#app#app.tall:not(.solo):not(.only) #res{flex:none!important;height:calc(50% - 8px)!important}
+#app#app#app#app.tall:not(.solo):not(.only)~#doneov{display:none!important}
+</style>
+<style id="onecard2-css">
+#dvc2{display:none;position:fixed;z-index:60;height:44px;align-items:center;justify-content:center;gap:5px;padding:0;white-space:nowrap;border:0;background:none;color:#1e3a8a;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+#dvc2::before{content:"";width:9px;height:9px;border-radius:50%;background:#1e3a8a;flex:none}
+body.one1 #dvc2{display:flex}
+/* 하단에서 연 카드: 5:5 화면을 하단에 배치, 카드 닫기는 카드 패널 우측 위 */
+body.from-bot:not(.one1) #app#app#app#app.tall:not(.solo):not(.only) #res{margin-top:auto!important;margin-bottom:8px!important}
+body.from-bot:not(.one1) #app.tall:not(.solo):not(.only)~#dvc#dvc{top:calc(50% - 46px)!important;right:12px!important;bottom:auto!important}
+</style>
+<script id="onecard2-js">
+(function(){
+var b=document.createElement('button');b.id='dvc2';b.type='button';b.textContent='카드 열기';document.body.appendChild(b);
+b.addEventListener('click',function(e){e.stopPropagation();
+  try{setOne(null)}catch(x){}
+  try{setPanel(true)}catch(x){}
+  document.body.classList.add('from-bot')});
+setInterval(function(){
+  var B=document.body;
+  if(B.classList.contains('one1')){B.classList.remove('from-bot')}
+  if(!B.classList.contains('one1')){b.style.display='none';return}
+  b.style.display='';
+  var n=S.list.length,fs=document.querySelector('#os-bot .fs'),rows=document.querySelectorAll('#os-bot .os-row'),r1=rows[0];
+  if(!fs){b.style.display='none';return}
+  var q1=fs.getBoundingClientRect();
+  if(n>=2&&fs&&rows[1]){var r=fs.getBoundingClientRect(),q2=rows[1].getBoundingClientRect();
+    b.style.left=r.left+'px';b.style.right='auto';b.style.width=r.width+'px';b.style.top=(q2.top+(q2.height-44)/2)+'px'}
+  else{b.style.left='auto';b.style.right='12px';b.style.width='auto';b.style.top=(q1.top+(q1.height-44)/2)+'px'}
+},200);
+})();
+</script>
+<style id="onecard3-css">
+#dvc3{display:none;position:fixed;z-index:60;height:44px;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;border:0;background:none;color:#1e3a8a;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+#dvc3::before{content:"";width:9px;height:9px;border-radius:50%;background:#1e3a8a;flex:none}
+</style>
+<script id="onecard3-js">
+(function(){
+var b=document.createElement('button');b.id='dvc3';b.type='button';b.textContent='카드 열기';document.body.appendChild(b);
+b.addEventListener('click',function(e){e.stopPropagation();
+  document.body.classList.remove('from-bot');
+  try{setOne(null)}catch(x){}
+  try{setPanel(true)}catch(x){}});
+setInterval(function(){
+  var f=document.getElementById('onefix');
+  if(!document.body.classList.contains('one1')||!f||!f.getClientRects().length){b.style.display='none';return}
+  var r=f.getBoundingClientRect();
+  b.style.display='flex';b.style.left=(r.right+10)+'px';b.style.top=(r.top+(r.height-44)/2)+'px'
+},200);
 })();
 </script>
 </body>
