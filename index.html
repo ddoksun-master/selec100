@@ -949,7 +949,7 @@ function layout(){
   /* 팝업(플로팅 창): 가로·세로 둘 다 화면보다 확실히 작으면 크기와 상관없이 팝업. 주소 뒤에 ?pop 을 붙이면 항상 팝업 */
   const lw=Math.max(sc[0],sc[1]),lh=Math.min(sc[0],sc[1]),rw=w>=h?lw:lh,rh=w>=h?lh:lw;
   const FP=false,float=false; /* 팝업·플로팅 창 기능 삭제 */
-  const mini=!FP&&sc[1]>sc[0]&&h<375&&S.list&&S.list.length>0; /* 세로 분할창이 3:7보다 작아지면 전체화면 축소로 */
+  const mini=!FP&&sc[1]>sc[0]&&h<sc[1]*.295&&S.list&&S.list.length>0; /* 세로 분할창이 3:7(높이 약 30%)보다 작아지면 전체화면 축소로 — 3:7까지는 유지 */
   const only=!mini&&(FP||w*h<sc[0]*sc[1]*.58||w<500||h<400),a=$('app');
   const pop=FP;
   try{localStorage.removeItem('select-ref')}catch(e){}
@@ -2442,9 +2442,6 @@ cb.addEventListener('click',function(){if(!WAS)return;WAS=false;setTimeout(funct
 #app#app#app#app.tall:not(.solo):not(.only) #folder,#app#app#app#app.tall:not(.solo):not(.only) #foot{display:none!important}
 #app#app#app#app.tall:not(.solo):not(.only) #res{flex:none!important;height:calc(50% - 8px)!important}
 #app#app#app#app.tall:not(.solo):not(.only)~#doneov{display:none!important}
-</style>
-<style id="nobot-css">
-body.one1 #os-bot{display:none!important}
 </style>
 </body>
 </html>
