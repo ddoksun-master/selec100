@@ -1217,11 +1217,19 @@ function grade(box,m,st){
       while(fs>10&&sp.scrollWidth>b.clientWidth-16){fs--;sp.style.fontSize=fs+'px'}
       if(sp.scrollWidth>b.clientWidth-16){sp.textContent='나이·성별을 넣어 주세요';fs=14;sp.style.fontSize=fs+'px';while(fs>9&&sp.scrollWidth>b.clientWidth-16){fs--;sp.style.fontSize=fs+'px'}}};
     requestAnimationFrame(()=>{fit();requestAnimationFrame(fit)})}}
+/* 세로 화면: 만 나이 입력이 1페이지, 종목 선택이 2페이지 */
+window.ageFirst=()=>{let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}return sc[1]>sc[0]};
+const AF=new WeakSet();
+function openFirst(m){if(!ageFirst()||AF.has(m))return;AF.add(m);
+  if((m.age&&m.sex)||grpOf(m)==='x'||cpOf(m))return;
+  const c={no:m.no,type:'age',age:m.age||'',sex:m.sex||'',name:m.name||''};
+  if(!CP&&m===S.list[S.cur])CP=c;else OPN[m.no]=c}
 function decorate(){
   if(app.classList.contains('solo')&&!app.classList.contains('only'))return;
   res.querySelectorAll('.slot>.card').forEach(card=>{
     const m=S.list[[...res.querySelectorAll('.card')].indexOf(card)+(typeof INL!=='undefined'&&INL&&INL.n<=[...res.querySelectorAll('.card')].indexOf(card)?1:0)],rows=card.querySelector(':scope>.rows');
     if(!m||card.dataset.dec)return;
+    openFirst(m);
     card.dataset.dec=1;headLink(card,m);if(cpOf(m)){const hd=card.querySelector(':scope>.head'),dl=hd&&hd.querySelector('.act.del'),cl=hd&&hd.querySelector('.clink');if(dl){card.classList.add('cin-open');if(cpOf(m).type==='age'&&!hd.querySelector('.glab')){const gl=mk('span','glab',({kid:'유소년',teen:'청소년',adult:'성인',senior:'어르신',x:'유소년'}[grpOf(m)]||'성인'));hd.prepend(gl)}if(cl)cl.style.display='none';dl.classList.remove('arm');dl.classList.add('cls');dl.textContent='닫기';dl.setAttribute('aria-label','닫기');dl.onclick=e=>{e.stopPropagation();closeCin()};setTimeout(()=>{const ni=card.querySelector('.cin .tp .nmi');if(ni&&!hd.contains(ni)){hd.insertBefore(ni,dl);ni.classList.add('hnm')}},0)}}
     if(!rows)return;
     const cp=cpOf(m),head=card.querySelector(':scope>.head');
@@ -1920,7 +1928,7 @@ window.showDone=function(m){if(app.classList.contains('only'))return;
   if(app.classList.contains('solo'))setPanel(true);
   o.classList.add('open');geom();setTimeout(geom,120);
   /* 카드는 항상 1페이지(선택종목)부터 */
-  setTimeout(()=>go(1),40)};
+  if(!(ageFirst()&&!(m&&m.age&&m.sex)))setTimeout(()=>go(1),40)};
 window.closeDone=function(){o.classList.remove('open')};
 /* 선택완료가 떠 있는 동안 뒤 화면의 GIF 움직임을 멈춤(현재 장면으로 고정), 닫히면 다시 재생 */
 const FZ=new WeakMap();
@@ -1954,7 +1962,7 @@ function post(){
     st(b,(b.classList.contains('arm')||none(q))?'삭제':'측정완료');
     if(!b.closest('#bar'))b.style.setProperty('margin-left','8px','important')});
   {const cs=[...document.querySelectorAll('#res .card')];window.__po=window.__po||[];
-   cs.forEach((c,i)=>{const op=c.classList.contains('cin-open');if(window.__po.length===cs.length&&window.__po[i]!==op){const k=op?'swl':'swr';c.classList.add(k);setTimeout(()=>c.classList.remove(k),320)}});
+   cs.forEach((c,i)=>{const op=c.classList.contains('cin-open');if(window.__po.length===cs.length&&window.__po[i]!==op){const k=op!==ageFirst()?'swl':'swr';c.classList.add(k);setTimeout(()=>c.classList.remove(k),320)}});
    window.__po=cs.map(c=>c.classList.contains('cin-open'))}
   if(true){const n=S.list.length;if(window.__pl!==undefined&&(!window.__pl)!==(!n))setTimeout(()=>{lastW=0;try{layout()}catch(e){}},0);window.__pl=n}
   const cm=m;
@@ -1963,11 +1971,11 @@ function post(){
     const hd=card.querySelector(':scope>.head');if(!hd)return;
     const pg=card.classList.contains('cin-open')?2:1;
     let d=hd.querySelector('.r15dots');
-    if(!d){d=document.createElement('span');d.className='r15dots';d.innerHTML='<i></i><i></i>';d.onclick=e=>{e.stopPropagation();go(Number(e.target.dataset.p)||(card.classList.contains('cin-open')?1:2),card)};d.children[0].dataset.p=1;d.children[1].dataset.p=2}
-    {const fixed=pg===1&&ageSet(card);if(fixed!==(d.dataset.ed==='1')){d.dataset.ed=fixed?'1':'0';d.innerHTML=fixed?'수정':'<i></i><i></i>';if(!fixed){d.children[0].dataset.p=1;d.children[1].dataset.p=2}}}
+    if(!d){d=document.createElement('span');d.className='r15dots';d.innerHTML='<i></i><i></i>';d.onclick=e=>{e.stopPropagation();go(Number(e.target.dataset.p)||(card.classList.contains('cin-open')?1:2),card)};d.children[0].dataset.p=ageFirst()?2:1;d.children[1].dataset.p=ageFirst()?1:2}
+    {const fixed=pg===1&&ageSet(card);if(fixed!==(d.dataset.ed==='1')){d.dataset.ed=fixed?'1':'0';d.innerHTML=fixed?'수정':'<i></i><i></i>';if(!fixed){d.children[0].dataset.p=ageFirst()?2:1;d.children[1].dataset.p=ageFirst()?1:2}}}
     const anchor=pg===2?hd.querySelector('input.nmi'):(hd.querySelector('.act.del:not(.cls)')||hd.querySelector('.who'));
     {const dl=hd.querySelector('.act.del');if(dl){if(dl.previousElementSibling!==d)dl.before(d)}else if(anchor&&anchor.nextElementSibling!==d)anchor.after(d)}
-    d.classList.toggle('p2',pg===2);[...d.children].forEach((i,k)=>i.classList.toggle('on',k+1===pg));
+    d.classList.toggle('p2',pg===2);[...d.children].forEach((i,k)=>i.classList.toggle('on',k+1===(ageFirst()?3-pg:pg)));
     /* 슬라이드 버튼은 '여' 버튼 폭·위치(오른쪽 끝)에 맞춤, 2페이지 이름칸은 '남' 버튼 끝까지 */
     if(pg===2){const ni=hd.querySelector('input.nmi'),sx=card.querySelectorAll('.cin .r .sx');
       if(ni&&sx.length>=2){const a=sx[0].getBoundingClientRect(),b=sx[1].getBoundingClientRect(),il=ni.getBoundingClientRect().left,hw=hd.getBoundingClientRect().width;
@@ -1975,7 +1983,7 @@ function post(){
           d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}}}
     else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}
     if(card.classList.contains('cur')||S.list.length===1){
-      if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+(pg>lastPage?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
+      if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+((pg>lastPage)!==ageFirst()?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
       lastPage=pg}
     const okb=card.querySelector('.cin .bt .ok');if(okb){st(okb,okb.dataset.lab||'닫기');if(okb.style.background)okb.style.background=''}});
 }
@@ -2006,7 +2014,7 @@ res.addEventListener('pointermove',e=>{if(!sg||!sc0||ageSet(sc0))return;const dx
   if(dragOn){const lim=sc0.clientWidth*.5;setX(sc0,Math.max(-lim,Math.min(lim,dx*.7)),false)}},true);
 function endDrag(e,cancel){if(!sg)return;sg=false;const c=sc0,dx=e?e.clientX-sx:0,dy=e?e.clientY-sy:0;
   if(dragOn){dragOn=false;setX(c,0,true);setTimeout(()=>{bodyOf(c).forEach(k=>{k.style.transition='';k.style.transform=''});if(c)c.style.overflow=''},230)}
-  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&!ageSet(c))go(dx<0?2:1,c)}
+  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&!ageSet(c))go((dx<0)!==ageFirst()?2:1,c)}
 res.addEventListener('pointerup',e=>endDrag(e,false),true);
 res.addEventListener('pointercancel',e=>endDrag(e,true),true);
 /* 측정완료 (2페이지에서도 오른쪽 끝) */
