@@ -1220,6 +1220,9 @@ function grade(box,m,st){
 /* 세로 화면: 만 나이 입력이 1페이지, 종목 선택이 2페이지 */
 window.ageFirst=()=>{let sc=[screen.width,screen.height];try{if(window.parent!==window&&parent.SIMSCREEN)sc=parent.SIMSCREEN}catch(e){}return sc[1]>sc[0]};
 const AF=new WeakSet();
+/* 축소 화면에서 넣은 값을 열려 있던 카드에도 반영 (나이·성별이 다 있으면 입력칸은 닫고 등급으로) */
+window.syncDraft=m=>{const c=cpOf(m);if(!c)return;c.age=m.age||'';c.sex=m.sex||'';c.name=m.name||'';if(m.age&&m.sex){if(CP&&CP.no===m.no)CP=null;delete OPN[m.no]}};
+window.swPageOf=m=>swPage(m);
 function openFirst(m){if(!ageFirst()||AF.has(m))return;AF.add(m);
   if((m.age&&m.sex)||grpOf(m)==='x'||cpOf(m))return;
   const c={no:m.no,type:'age',age:m.age||'',sex:m.sex||'',name:m.name||''};
@@ -1252,7 +1255,7 @@ function decorate(){
     const w=mk('div','pgw'),t=mk('div','pgt'),dots=mk('div','dots');
     const pages=[0,1,2].map(k=>{const pg=mk('div','pg2');grade(pg,m,{g:k,fixed:true,p:0,edit:!none});pg.onclick=e=>{e.stopPropagation();if(pg._open)pg._open()};return pg});
     /* 이 창(분할화면 가로형)만: 4페이지 = 1분 스톱워치 */
-    if(app.classList.contains('only'))pages.push(swPage(m));
+    pages.push(swPage(m));
     const N=pages.length;
     rows.replaceWith(w);pages.forEach(x=>{x.style.width=(100/N)+'%'});t.style.width=(N*100)+'%';t.append(...pages);w.append(t);card.append(dots);
     const go=p=>{p=Math.max(0,Math.min(N-1,p));st.p=p;t.style.transition='';t.style.transform='translateX('+(-p*100/N)+'%)';w.classList.add('on2');
@@ -1291,8 +1294,13 @@ function tone(freq,dur,type,trill){const c=actx();if(!c)return;const t0=c.curren
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.02);g.gain.setValueAtTime(.5,t0+dur-.05);g.gain.linearRampToValueAtTime(0,t0+dur);
   if(trill){const l=c.createOscillator(),d=c.createGain();l.frequency.value=28;d.gain.value=180;l.connect(d);d.connect(o.frequency);l.start(t0);l.stop(t0+dur)}
   o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur)}
-const whistle=()=>tone(2300,.7,'sine',true);
-const beep=()=>tone(1000,1.2,'square',false);
+/* 녹화 시작·종료 느낌의 두 음: 시작은 올라가고(띠-링), 종료는 내려감 */
+function ding(a,b){const c=actx();if(!c)return;const t0=c.currentTime+.02;
+  [[a,0,.11,8],[b,.13,.35,9]].forEach(([f,at,d,k])=>[[1,.4],[2,.1]].forEach(([h,v])=>{const o=c.createOscillator(),g=c.createGain(),s=t0+at;o.frequency.value=f*h;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.005);g.gain.exponentialRampToValueAtTime(v*Math.exp(-k*(d-.005)),s+d-.005);g.gain.linearRampToValueAtTime(0,s+d);
+    o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}))}
+const whistle=()=>ding(1047,1568);
+const beep=()=>ding(1568,1047);
 function swPage(m){
   const t=swOf(m),teen=grpOf(m)==='teen',pg=mk('div','pg2 swp'),h=mk('div','swh',teen?null:'1분 스톱워치'),time=mk('output','swt'),ctl=mk('div','swc'),cnt=mk('div','swn'),num=mk('output');
   const b=(c,x,fn)=>{const e=mk('button',c,x);e.type='button';e.onclick=ev=>{ev.stopPropagation();fn();paint()};return e};
@@ -2057,12 +2065,12 @@ res.addEventListener('pointerdown',e=>{sg=true;sx=e.clientX;sy=e.clientY;sc0=e.t
 let dragOn=false;
 const bodyOf=c=>c?[...c.children].filter(k=>!k.classList.contains('head')):[];
 const setX=(c,v,anim)=>bodyOf(c).forEach(k=>{k.style.transition=anim?'transform .2s ease-out':'none';k.style.transform=v?'translateX('+v+'px)':''});
-res.addEventListener('pointermove',e=>{if(!sg||!sc0||ageSet(sc0))return;const dx=e.clientX-sx,dy=e.clientY-sy;
+res.addEventListener('pointermove',e=>{if(!sg||!sc0||ageSet(sc0)||sc0.querySelector('.swover'))return;const dx=e.clientX-sx,dy=e.clientY-sy;
   if(!dragOn&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){dragOn=true;sc0.style.overflow='hidden'}
   if(dragOn){const lim=sc0.clientWidth*.5;setX(sc0,Math.max(-lim,Math.min(lim,dx*.7)),false)}},true);
 function endDrag(e,cancel){if(!sg)return;sg=false;const c=sc0,dx=e?e.clientX-sx:0,dy=e?e.clientY-sy:0;
   if(dragOn){dragOn=false;setX(c,0,true);setTimeout(()=>{bodyOf(c).forEach(k=>{k.style.transition='';k.style.transform=''});if(c)c.style.overflow=''},230)}
-  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&!ageSet(c))go((dx<0)!==ageFirst()?2:1,c)}
+  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&!ageSet(c)&&!c.querySelector('.swover'))go((dx<0)!==ageFirst()?2:1,c)}
 res.addEventListener('pointerup',e=>endDrag(e,false),true);
 res.addEventListener('pointercancel',e=>endDrag(e,true),true);
 /* 측정완료 (2페이지에서도 오른쪽 끝) */
@@ -2555,22 +2563,22 @@ function sync(){q=0;const m=cur(),on=document.body.classList.contains('one1')&&!
   sx.forEach(b=>b.classList.toggle('on',b.dataset.v===m.sex))}
 const later=()=>{if(!q)q=requestAnimationFrame(sync)};
 new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});addEventListener('resize',later);
-n.onchange=()=>{const m=cur();if(m){m.name=n.value.trim();commit()}};
+n.onchange=()=>{const m=cur();if(m){m.name=n.value.trim();if(window.syncDraft)syncDraft(m);commit()}};
 n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)n.blur()};
 /* 만 나이 숫자판(만 나이 칸 아래): 3x3 + 0. 두 자리를 누르면 바로 저장, 한 자리는 잠시 뒤 저장 */
 let who=null,val='',tm=0;
-const save=()=>{clearTimeout(tm);const m=who;who=null;if(!m||!S.list.includes(m)||!val)return;const pv=setOf(m);m.age=val;afterAge(m,pv);commit();later()};
+const save=()=>{clearTimeout(tm);const m=who;who=null;if(!m||!S.list.includes(m)||!val)return;const pv=setOf(m);m.age=val;afterAge(m,pv);if(window.syncDraft)syncDraft(m);commit();later()};
 ['1','2','3','4','5','6','7','8','9','0'].forEach(d=>{const b=document.createElement('button');b.type='button';b.textContent=d;
   b.onclick=e=>{e.stopPropagation();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),250);const m=cur();if(!m)return;if(who!==m){save();who=m;val=''}
     val=(val+d).replace(/^0+/,'');a.value=val;clearTimeout(tm);if(val.length>=2)save();else tm=setTimeout(save,1500)};kp.append(b)});
-box.querySelector('.clr').onclick=e=>{e.stopPropagation();clearTimeout(tm);who=null;val='';a.value='';const m=cur();if(!m)return;const pv=setOf(m);m.age='';afterAge(m,pv);commit();later()};
+box.querySelector('.clr').onclick=e=>{e.stopPropagation();clearTimeout(tm);who=null;val='';a.value='';const m=cur();if(!m)return;const pv=setOf(m);m.age='';afterAge(m,pv);if(window.syncDraft)syncDraft(m);commit();later()};
 /* 만 나이 칸을 누르면 열리고, 완료를 누르면 닫힘 */
 const okb=document.createElement('button');okb.type='button';okb.className='ok';okb.textContent='완료';kp.append(okb);
 let kpFor=null;
 okb.onclick=e=>{e.stopPropagation();save();kp.hidden=true;kpFor=null};
 a.onclick=e=>{e.stopPropagation();const m=cur();if(!m)return;kp.hidden=false;kpFor=m};
 new MutationObserver(()=>{if(!kp.hidden&&(!document.body.classList.contains('one1')||cur()!==kpFor)){save();kp.hidden=true;kpFor=null}}).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
-sx.forEach(b=>b.onclick=()=>{const m=cur();if(m){m.sex=b.dataset.v;commit();later()}});
+sx.forEach(b=>b.onclick=()=>{const m=cur();if(m){m.sex=b.dataset.v;if(window.syncDraft)syncDraft(m);commit();later()}});
 later()})();
 </script>
 <style id="splitcin-css">
@@ -2624,35 +2632,46 @@ const move=()=>{if(!a.classList.contains('only'))return;
 new MutationObserver(move).observe(r,{childList:true,subtree:true});move()})();
 </script>
 <style id="sw-css">
-#app#app#app#app#app.only #res .card.has-sw>.head>.cardx{display:none!important}
-#app#app#app#app#app.only #res .card>.head>.swbtn{flex:none;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
-#app#app#app#app#app.only #res .card .dots button:nth-child(4)::before{content:'⏱'}
-#app#app#app#app#app.only #res .card .swp{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:0 10px 10px!important;box-sizing:border-box!important}
-#app#app#app#app#app.only #res .card .swh{height:34px;line-height:34px;flex:none;font-size:16px;font-weight:900;color:#1c6b3a;text-align:left;padding-left:6px}
-#app#app#app#app#app.only #res .card .swt{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#111827;font-variant-numeric:tabular-nums}
-#app#app#app#app#app.only #res .card .swt.end{color:#dc2626}
-#app#app#app#app#app.only #res .card .swc{display:flex;gap:8px;flex:none}
-#app#app#app#app#app.only #res .card .swc button{height:52px;border-radius:10px;font-size:19px;font-weight:800;border:1.5px solid #c5ccd6;background:#fff;color:#374151}
-#app#app#app#app#app.only #res .card .swc .go{flex:2;background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-#app#app#app#app#app.only #res .card .swc .rs{flex:1}
-#app#app#app#app#app.only #res .card .swn{display:flex;gap:8px;flex:none;align-items:stretch;height:78px}
-#app#app#app#app#app.only #res .card .swn .pm{flex:0 0 84px;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;font-size:36px;font-weight:800;color:#111827;touch-action:manipulation}
-#app#app#app#app#app.only #res .card .swm{flex:1;min-width:0;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#app#app#app#app#app.only #res .card .swm small{font-size:13px;font-weight:700;color:#6b7280}
-#app#app#app#app#app.only #res .card .swm output{font-size:36px;font-weight:900;line-height:1.1;color:#111827}
+#app#app#app#app#app #res .card.has-sw>.head>.cardx{display:none!important}
+#app#app#app#app#app #res .card>.head>.swbtn{flex:none;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+#app#app#app#app#app #res .card .dots button:nth-child(4)::before{content:'⏱'}
+#app#app#app#app#app #res .card{position:relative}
+#app#app#app#app#app #res .card>.swover{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:0 0 12px 12px;display:flex;flex-direction:column;padding-top:4px}
+#app#app#app#app#app #res .card>.swover>.swp{flex:1 1 0;min-height:0;width:100%}
+#app#app#app#app#app #res .card .swp{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:0 10px 10px!important;box-sizing:border-box!important}
+#app#app#app#app#app #res .card .swh{height:34px;line-height:34px;flex:none;font-size:16px;font-weight:900;color:#1c6b3a;text-align:left;padding-left:6px}
+#app#app#app#app#app #res .card .swt{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#111827;font-variant-numeric:tabular-nums}
+#app#app#app#app#app #res .card .swt.end{color:#dc2626}
+#app#app#app#app#app #res .card .swc{display:flex;gap:8px;flex:none}
+#app#app#app#app#app #res .card .swc button{height:52px;border-radius:10px;font-size:19px;font-weight:800;border:1.5px solid #c5ccd6;background:#fff;color:#374151}
+#app#app#app#app#app #res .card .swc .go{flex:2;background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#app#app#app#app#app #res .card .swc .rs{flex:1}
+#app#app#app#app#app #res .card .swn{display:flex;gap:8px;flex:none;align-items:stretch;height:78px}
+#app#app#app#app#app #res .card .swn .pm{flex:0 0 84px;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;font-size:36px;font-weight:800;color:#111827;touch-action:manipulation}
+#app#app#app#app#app #res .card .swm{flex:1;min-width:0;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#app#app#app#app#app #res .card .swm small{font-size:13px;font-weight:700;color:#6b7280}
+#app#app#app#app#app #res .card .swm output{font-size:36px;font-weight:900;line-height:1.1;color:#111827}
 </style>
 <script>
 /* 이 창만: 등급 화면이 있으면 X 자리에 스톱워치 버튼 → 4페이지 (삭제는 상단 이름의 X) */
 (function(){const a=document.getElementById('app'),r=document.getElementById('res');
-const add=()=>{const on=a.classList.contains('only');
-  r.querySelectorAll('.card').forEach(c=>{const hd=c.querySelector(':scope>.head'),w=c.querySelector('.pgw');if(!hd)return;
-    const has=on&&!!w&&!!c.querySelector('.swp')&&!c.classList.contains('cin-open');let b=hd.querySelector(':scope>.swbtn');
-    if(c.classList.contains('has-sw')!==has)c.classList.toggle('has-sw',has);
-    if(!has){if(b)b.remove();return}
-    if(b)return;
-    b=document.createElement('button');b.type='button';b.className='swbtn';b.setAttribute('aria-label','스톱워치');
-    b.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9M10 2h4M12 2v3M18.5 7l1.5-1.5"/></svg>';
-    b.onclick=e=>{e.stopPropagation();const x=c.querySelector('.pgw');if(x&&x._go)x._go(3)};hd.append(b)})};
+const OPEN=new WeakSet(),ICON='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9M10 2h4M12 2v3M18.5 7l1.5-1.5"/></svg>';
+const memOf=c=>{const cs=[...r.querySelectorAll('.card')];const inl=typeof INL!=='undefined'&&INL&&INL.n<=cs.indexOf(c)?1:0;return S.list[cs.indexOf(c)+inl]};
+/* 위쪽 이름(X)이 안 보이는 좁은 창에서는 카드의 X를 남겨 삭제할 수 있게 */
+const chips=()=>{const t=document.querySelector('#bar .tab');return !!t&&t.getBoundingClientRect().width>0};
+const add=()=>{const hasChips=chips();
+  r.querySelectorAll('.card').forEach(c=>{const hd=c.querySelector(':scope>.head'),m=memOf(c);if(!hd||!m)return;
+    const grades=!!c.querySelector('.pgw .swp')&&!c.classList.contains('cin-open');
+    if(c.classList.contains('has-sw')!==hasChips)c.classList.toggle('has-sw',hasChips);
+    let ov=c.querySelector(':scope>.swover');
+    if(ov&&(grades||!OPEN.has(m))){ov.remove();ov=null}
+    if(!ov&&!grades&&OPEN.has(m)){ov=document.createElement('div');ov.className='swover';ov.append(swPageOf(m));ov.style.top=(hd.offsetTop+hd.offsetHeight)+'px';ov.onclick=e=>e.stopPropagation();c.append(ov)}
+    let b=hd.querySelector(':scope>.swbtn');
+    if(b){if(b!==hd.lastElementChild&&!hd.lastElementChild.classList.contains('cardx'))hd.append(b);return}
+    b=document.createElement('button');b.type='button';b.className='swbtn';b.setAttribute('aria-label','스톱워치');b.innerHTML=ICON;
+    b.onclick=e=>{e.stopPropagation();const x=c.querySelector('.pgw'),mm=memOf(c);if(x&&x._go&&!c.classList.contains('cin-open')){x._go(3);return}
+      if(OPEN.has(mm))OPEN.delete(mm);else OPEN.add(mm);add()};
+    hd.append(b)})};
 new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 </script>
 <style id="short-css">
@@ -2666,14 +2685,14 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 #app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
 #app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
 #app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
-#app#app#app#app#app#app.only #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
-#app#app#app#app#app#app.only #res .card .swh{height:28px;line-height:28px}
-#app#app#app#app#app#app.only #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
-#app#app#app#app#app#app.only #res .card .swc button{height:40px;font-size:16px}
-#app#app#app#app#app#app.only #res .card .swn{height:50px}
-#app#app#app#app#app#app.only #res .card .swn .pm{font-size:28px}
-#app#app#app#app#app#app.only #res .card .swm{flex-direction:row;gap:10px}
-#app#app#app#app#app#app.only #res .card .swm output{font-size:28px}
+#app#app#app#app#app#app #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
+#app#app#app#app#app#app #res .card .swh{height:28px;line-height:28px}
+#app#app#app#app#app#app #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
+#app#app#app#app#app#app #res .card .swc button{height:40px;font-size:16px}
+#app#app#app#app#app#app #res .card .swn{height:50px}
+#app#app#app#app#app#app #res .card .swn .pm{font-size:28px}
+#app#app#app#app#app#app #res .card .swm{flex-direction:row;gap:10px}
+#app#app#app#app#app#app #res .card .swm output{font-size:28px}
 }
 </style>
 <style id="split2-css">
@@ -2693,9 +2712,9 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 #app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){background:#e0f2fe!important}
 #app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){background:#fce7f3!important}
 /* 타이머: 시작 = 횟수 칸, 초기화 = + 칸 */
-#app#app#app#app#app#app#app.only #res .card .swc,#app#app#app#app#app#app#app.only #res .card .swn{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px!important;column-gap:8px!important}
-#app#app#app#app#app#app#app.only #res .card .swc .go{grid-column:1/3}
-#app#app#app#app#app#app#app.only #res .card .swc .rs{grid-column:3}
+#app#app#app#app#app#app#app #res .card .swc,#app#app#app#app#app#app#app #res .card .swn{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px!important;column-gap:8px!important}
+#app#app#app#app#app#app#app #res .card .swc .go{grid-column:1/3}
+#app#app#app#app#app#app#app #res .card .swc .rs{grid-column:3}
 </style>
 <style id="split3-css">
 /* 만 나이 테두리 없음 */
@@ -2710,18 +2729,18 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 #app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
 #app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
 }
-#app#app#app#app#app#app#app#app.only #res .card.g-teen .swh{color:#0b6a8f!important}
-#app#app#app#app#app#app#app#app.only #res .card.g-senior .swh{color:#5b2fa3!important}
-#app#app#app#app#app#app#app#app.only #res .card.g-kid .swh{color:#8a5200!important}
+#app#app#app#app#app#app#app#app #res .card.g-teen .swh{color:#0b6a8f!important}
+#app#app#app#app#app#app#app#app #res .card.g-senior .swh{color:#5b2fa3!important}
+#app#app#app#app#app#app#app#app #res .card.g-kid .swh{color:#8a5200!important}
 </style>
 <style id="au-css">
 /* 청소년 4페이지: 30초 측정 / 음원 */
-#app#app#app#app#app#app#app#app.only #res .card .swc button[hidden]{display:none!important}
-#app#app#app#app#app#app#app#app.only #res .card .swh{display:flex;align-items:center;gap:4px}
-#app#app#app#app#app#app#app#app.only #res .card .swtab{height:28px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#6b7280;font-size:14px;font-weight:800;white-space:nowrap}
-#app#app#app#app#app#app#app#app.only #res .card .swtab.on{background:#dff1fa;color:#0b6a8f}
-#app#app#app#app#app#app#app#app.only #res .card .swc .go{grid-row:1}
-#app#app#app#app#app#app#app#app.only #res .card .swt.err{font-size:30px;color:#dc2626}
+#app#app#app#app#app#app#app#app #res .card .swc button[hidden]{display:none!important}
+#app#app#app#app#app#app#app#app #res .card .swh{display:flex;align-items:center;gap:4px}
+#app#app#app#app#app#app#app#app #res .card .swtab{height:28px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#6b7280;font-size:14px;font-weight:800;white-space:nowrap}
+#app#app#app#app#app#app#app#app #res .card .swtab.on{background:#dff1fa;color:#0b6a8f}
+#app#app#app#app#app#app#app#app #res .card .swc .go{grid-row:1}
+#app#app#app#app#app#app#app#app #res .card .swt.err{font-size:30px;color:#dc2626}
 </style>
 <style id="narrow-low-css">
 /* 좁고 낮은 분할창: 낮은 창과 같은 압축 배치 */
@@ -2735,14 +2754,14 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 #app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
 #app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
 #app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swh{height:28px;line-height:28px}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swc button{height:40px;font-size:16px}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swn{height:50px}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swn .pm{font-size:28px}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swm{flex-direction:row;gap:10px}
-#app#app#app#app#app#app.only:not(.wide) #res .card .swm output{font-size:28px}
+#app#app#app#app#app#app #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
+#app#app#app#app#app#app #res .card .swh{height:28px;line-height:28px}
+#app#app#app#app#app#app #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
+#app#app#app#app#app#app #res .card .swc button{height:40px;font-size:16px}
+#app#app#app#app#app#app #res .card .swn{height:50px}
+#app#app#app#app#app#app #res .card .swn .pm{font-size:28px}
+#app#app#app#app#app#app #res .card .swm{flex-direction:row;gap:10px}
+#app#app#app#app#app#app #res .card .swm output{font-size:28px}
 #app#app#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
 #app#app#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
 }
