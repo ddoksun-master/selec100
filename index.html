@@ -1252,7 +1252,7 @@ function decorate(){
     const w=mk('div','pgw'),t=mk('div','pgt'),dots=mk('div','dots');
     const pages=[0,1,2].map(k=>{const pg=mk('div','pg2');grade(pg,m,{g:k,fixed:true,p:0,edit:!none});pg.onclick=e=>{e.stopPropagation();if(pg._open)pg._open()};return pg});
     /* 이 창(분할화면 가로형)만: 4페이지 = 1분 스톱워치 */
-    if(app.classList.contains('only')&&app.classList.contains('wide'))pages.push(swPage(m));
+    if(app.classList.contains('only'))pages.push(swPage(m));
     const N=pages.length;
     rows.replaceWith(w);pages.forEach(x=>{x.style.width=(100/N)+'%'});t.style.width=(N*100)+'%';t.append(...pages);w.append(t);card.append(dots);
     const go=p=>{p=Math.max(0,Math.min(N-1,p));st.p=p;t.style.transition='';t.style.transform='translateX('+(-p*100/N)+'%)';w.classList.add('on2');
@@ -2029,7 +2029,7 @@ function post(){
           d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}}}
     else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}
     /* 이 창만: '수정'은 이름 바로 옆 */
-    if(d.dataset.ed==='1'&&app.classList.contains('only')&&app.classList.contains('wide')){d.style.setProperty('width','auto','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','auto','important')}
+    if(d.dataset.ed==='1'&&app.classList.contains('only')){d.style.setProperty('width','auto','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','auto','important')}
     if(card.classList.contains('cur')||S.list.length===1){
       if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+((pg>lastPage)!==ageFirst()?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
       lastPage=pg}
@@ -2533,6 +2533,13 @@ cb.addEventListener('click',function(){if(!WAS)return;WAS=false;setTimeout(funct
 #osinfo .kp button.ok{grid-column:3;color:#1d4ed8;font-size:18px}
 #osinfo .a{cursor:pointer}
 #osinfo .kp button::before{width:40px;height:40px}
+/* 아주 낮은 창(높이 360 이하): 아래 바를 숨기고 키패드는 가로 두 줄 */
+@media (max-height:360px){
+body.one1 #os-bot#os-bot#os-bot{display:none!important}
+#osinfo#osinfo .kp{grid-area:2/1/3/21!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:46px!important}
+#osinfo#osinfo .kp button:nth-child(10){grid-column:auto}
+#osinfo#osinfo .kp button.ok{grid-area:1/6/3/7}
+}
 </style>
 <div id="osinfo" hidden><input class="n" maxlength="10" placeholder="이름" aria-label="이름" autocomplete="off"><button type="button" data-v="남">남</button><button type="button" data-v="여">여</button><input class="a" maxlength="2" inputmode="none" readonly placeholder="만 나이" aria-label="만 나이" autocomplete="off"><button type="button" class="clr" aria-label="지우기"><svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 2h17a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L2 11z"/><path d="M14 7l8 8M22 7l-8 8"/></svg></button><div class="kp" hidden></div></div>
 <script>
@@ -2568,41 +2575,41 @@ later()})();
 </script>
 <style id="splitcin-css">
 /* 이 창(분할화면 가로형)만: 이름 / 남·여·만 나이 / 작은 키패드 */
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp{display:flex!important;flex:none!important;margin:0 0 6px!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp .x{display:none!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp input{flex:1 1 0!important;width:100%!important;min-width:0;height:48px!important;box-sizing:border-box;border:1.5px solid #c5ccd6!important;border-radius:8px;background:#fff;text-align:center;font-size:19px!important;font-weight:800}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx{order:1}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{order:2}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{flex:0 0 auto!important;grid-auto-rows:52px!important;grid-template-rows:repeat(2,52px)!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{height:52px!important;font-size:22px!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp{display:flex!important;flex:none!important;margin:0 0 6px!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp .x{display:none!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp input{flex:1 1 0!important;width:100%!important;min-width:0;height:48px!important;box-sizing:border-box;border:1.5px solid #c5ccd6!important;border-radius:8px;background:#fff;text-align:center;font-size:19px!important;font-weight:800}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx{order:1}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{order:2}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{flex:0 0 auto!important;grid-auto-rows:52px!important;grid-template-rows:repeat(2,52px)!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:52px!important;font-size:22px!important}
 /* 남 하늘 · 여 분홍: 테두리와 글씨만 */
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx{background:#fff!important;box-shadow:none!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){border:1.5px solid #bae6fd!important;color:#0369a1!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){border:1.5px solid #fbcfe8!important;color:#be185d!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){border:3px solid #0ea5e9!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){border:3px solid #ec4899!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx{background:#fff!important;box-shadow:none!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){border:1.5px solid #bae6fd!important;color:#0369a1!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){border:1.5px solid #fbcfe8!important;color:#be185d!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){border:3px solid #0ea5e9!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){border:3px solid #ec4899!important}
 /* 지우기: 아래 버튼은 없애고 만 나이 칸 안 ⌫ */
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .clr{display:none!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .ok{flex:1 1 100%!important;grid-column:1/-1!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r{position:relative}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{padding:0 44px!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.agex{position:absolute;right:4px;top:4px;width:44px!important;height:40px!important;padding:0;border:0;background:transparent;color:#6b7280;display:flex;align-items:center;justify-content:center}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .clr{display:none!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{flex:1 1 100%!important;grid-column:1/-1!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r{position:relative}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{padding:0 44px!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.agex{position:absolute;right:4px;top:4px;width:44px!important;height:40px!important;padding:0;border:0;background:transparent;color:#6b7280;display:flex;align-items:center;justify-content:center}
 /* 남·여 크기 = 숫자 1·2 칸 */
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r{height:52px!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx{height:52px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;font-size:22px!important}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){grid-area:1/1}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){grid-area:1/2}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{grid-area:1/3/2/6;height:52px!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.agex{top:6px}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r{height:52px!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx{height:52px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;font-size:22px!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){grid-area:1/1}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){grid-area:1/2}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{grid-area:1/3/2/6;height:52px!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.agex{top:6px}
 /* 완료 = 8·9·0 칸 너비 */
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
-#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .ok{grid-column:3/6!important;width:auto!important;min-width:0!important;margin:0!important}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{grid-column:3/6!important;width:auto!important;min-width:0!important;margin:0!important}
 </style>
 <script>
 /* 이 창(분할화면 가로형)만: 제목 줄에 숨겨진 이름칸을 입력칸 첫 줄로 */
 (function(){const a=document.getElementById('app'),r=document.getElementById('res');
-const move=()=>{if(!(a.classList.contains('only')&&a.classList.contains('wide')))return;
+const move=()=>{if(!a.classList.contains('only'))return;
   r.querySelectorAll('.card.cin-open').forEach(c=>{const i=c.querySelector(':scope>.head input.nmi'),tp=c.querySelector(':scope>.cin:not(.nm)>.tp');
     if(i&&tp){i.removeAttribute('style');tp.prepend(i)}
     const row=c.querySelector(':scope>.cin:not(.nm) .r');
@@ -2617,27 +2624,27 @@ const move=()=>{if(!(a.classList.contains('only')&&a.classList.contains('wide'))
 new MutationObserver(move).observe(r,{childList:true,subtree:true});move()})();
 </script>
 <style id="sw-css">
-#app#app#app#app#app.only.wide #res .card.has-sw>.head>.cardx{display:none!important}
-#app#app#app#app#app.only.wide #res .card>.head>.swbtn{flex:none;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
-#app#app#app#app#app.only.wide #res .card .dots button:nth-child(4)::before{content:'⏱'}
-#app#app#app#app#app.only.wide #res .card .swp{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:0 10px 10px!important;box-sizing:border-box!important}
-#app#app#app#app#app.only.wide #res .card .swh{height:34px;line-height:34px;flex:none;font-size:16px;font-weight:900;color:#1c6b3a;text-align:left;padding-left:6px}
-#app#app#app#app#app.only.wide #res .card .swt{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#111827;font-variant-numeric:tabular-nums}
-#app#app#app#app#app.only.wide #res .card .swt.end{color:#dc2626}
-#app#app#app#app#app.only.wide #res .card .swc{display:flex;gap:8px;flex:none}
-#app#app#app#app#app.only.wide #res .card .swc button{height:52px;border-radius:10px;font-size:19px;font-weight:800;border:1.5px solid #c5ccd6;background:#fff;color:#374151}
-#app#app#app#app#app.only.wide #res .card .swc .go{flex:2;background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-#app#app#app#app#app.only.wide #res .card .swc .rs{flex:1}
-#app#app#app#app#app.only.wide #res .card .swn{display:flex;gap:8px;flex:none;align-items:stretch;height:78px}
-#app#app#app#app#app.only.wide #res .card .swn .pm{flex:0 0 84px;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;font-size:36px;font-weight:800;color:#111827;touch-action:manipulation}
-#app#app#app#app#app.only.wide #res .card .swm{flex:1;min-width:0;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#app#app#app#app#app.only.wide #res .card .swm small{font-size:13px;font-weight:700;color:#6b7280}
-#app#app#app#app#app.only.wide #res .card .swm output{font-size:36px;font-weight:900;line-height:1.1;color:#111827}
+#app#app#app#app#app.only #res .card.has-sw>.head>.cardx{display:none!important}
+#app#app#app#app#app.only #res .card>.head>.swbtn{flex:none;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+#app#app#app#app#app.only #res .card .dots button:nth-child(4)::before{content:'⏱'}
+#app#app#app#app#app.only #res .card .swp{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:0 10px 10px!important;box-sizing:border-box!important}
+#app#app#app#app#app.only #res .card .swh{height:34px;line-height:34px;flex:none;font-size:16px;font-weight:900;color:#1c6b3a;text-align:left;padding-left:6px}
+#app#app#app#app#app.only #res .card .swt{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#111827;font-variant-numeric:tabular-nums}
+#app#app#app#app#app.only #res .card .swt.end{color:#dc2626}
+#app#app#app#app#app.only #res .card .swc{display:flex;gap:8px;flex:none}
+#app#app#app#app#app.only #res .card .swc button{height:52px;border-radius:10px;font-size:19px;font-weight:800;border:1.5px solid #c5ccd6;background:#fff;color:#374151}
+#app#app#app#app#app.only #res .card .swc .go{flex:2;background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#app#app#app#app#app.only #res .card .swc .rs{flex:1}
+#app#app#app#app#app.only #res .card .swn{display:flex;gap:8px;flex:none;align-items:stretch;height:78px}
+#app#app#app#app#app.only #res .card .swn .pm{flex:0 0 84px;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;font-size:36px;font-weight:800;color:#111827;touch-action:manipulation}
+#app#app#app#app#app.only #res .card .swm{flex:1;min-width:0;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#app#app#app#app#app.only #res .card .swm small{font-size:13px;font-weight:700;color:#6b7280}
+#app#app#app#app#app.only #res .card .swm output{font-size:36px;font-weight:900;line-height:1.1;color:#111827}
 </style>
 <script>
 /* 이 창만: 등급 화면이 있으면 X 자리에 스톱워치 버튼 → 4페이지 (삭제는 상단 이름의 X) */
 (function(){const a=document.getElementById('app'),r=document.getElementById('res');
-const add=()=>{const on=a.classList.contains('only')&&a.classList.contains('wide');
+const add=()=>{const on=a.classList.contains('only');
   r.querySelectorAll('.card').forEach(c=>{const hd=c.querySelector(':scope>.head'),w=c.querySelector('.pgw');if(!hd)return;
     const has=on&&!!w&&!!c.querySelector('.swp')&&!c.classList.contains('cin-open');let b=hd.querySelector(':scope>.swbtn');
     if(c.classList.contains('has-sw')!==has)c.classList.toggle('has-sw',has);
@@ -2651,70 +2658,94 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 <style id="short-css">
 /* 낮은 분할창(높이 420 이하): 입력·스톱워치가 카드 안에 다 들어오게 */
 @media (max-height:420px){
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp{margin:0 0 4px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp input{height:34px!important;font-size:16px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bd{gap:4px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx,#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{height:38px!important;min-height:0!important;font-size:18px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.agex{top:0;height:38px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
-#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
-#app#app#app#app#app#app.only.wide #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
-#app#app#app#app#app#app.only.wide #res .card .swh{height:28px;line-height:28px}
-#app#app#app#app#app#app.only.wide #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
-#app#app#app#app#app#app.only.wide #res .card .swc button{height:40px;font-size:16px}
-#app#app#app#app#app#app.only.wide #res .card .swn{height:50px}
-#app#app#app#app#app#app.only.wide #res .card .swn .pm{font-size:28px}
-#app#app#app#app#app#app.only.wide #res .card .swm{flex-direction:row;gap:10px}
-#app#app#app#app#app#app.only.wide #res .card .swm output{font-size:28px}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp{margin:0 0 4px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp input{height:34px!important;font-size:16px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bd{gap:4px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{height:38px!important;min-height:0!important;font-size:18px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.agex{top:0;height:38px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
+#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
+#app#app#app#app#app#app.only #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
+#app#app#app#app#app#app.only #res .card .swh{height:28px;line-height:28px}
+#app#app#app#app#app#app.only #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
+#app#app#app#app#app#app.only #res .card .swc button{height:40px;font-size:16px}
+#app#app#app#app#app#app.only #res .card .swn{height:50px}
+#app#app#app#app#app#app.only #res .card .swn .pm{font-size:28px}
+#app#app#app#app#app#app.only #res .card .swm{flex-direction:row;gap:10px}
+#app#app#app#app#app#app.only #res .card .swm output{font-size:28px}
 }
 </style>
 <style id="split2-css">
 /* 닫기·완료는 카드 맨 아래 */
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open{display:flex!important;flex-direction:column!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;margin-bottom:0!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bd{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt{flex:none!important}
-@media (max-height:420px){#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt{margin-top:auto!important}}
+#app#app#app#app#app#app#app.only #res .card.cin-open{display:flex!important;flex-direction:column!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;margin-bottom:0!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bd{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt{flex:none!important}
+@media (max-height:420px){#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt{margin-top:auto!important}}
 /* 키패드: 칸 테두리 없이 큰 테두리 하나 */
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{gap:0!important;border:1.5px solid #c5ccd6!important;border-radius:10px;background:#fff}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:99px!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:active{background:rgba(29,78,216,.18)!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{gap:0!important;border:1.5px solid #c5ccd6!important;border-radius:10px;background:#fff}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:99px!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:active{background:rgba(29,78,216,.18)!important}
 /* 남·여: 테두리 없이, 선택하면 연한 색 */
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r{column-gap:0!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(n){border:0!important;background:transparent!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){background:#e0f2fe!important}
-#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){background:#fce7f3!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r{column-gap:0!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(n){border:0!important;background:transparent!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){background:#e0f2fe!important}
+#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){background:#fce7f3!important}
 /* 타이머: 시작 = 횟수 칸, 초기화 = + 칸 */
-#app#app#app#app#app#app#app.only.wide #res .card .swc,#app#app#app#app#app#app#app.only.wide #res .card .swn{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px!important;column-gap:8px!important}
-#app#app#app#app#app#app#app.only.wide #res .card .swc .go{grid-column:1/3}
-#app#app#app#app#app#app#app.only.wide #res .card .swc .rs{grid-column:3}
+#app#app#app#app#app#app#app.only #res .card .swc,#app#app#app#app#app#app#app.only #res .card .swn{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px!important;column-gap:8px!important}
+#app#app#app#app#app#app#app.only #res .card .swc .go{grid-column:1/3}
+#app#app#app#app#app#app#app.only #res .card .swc .rs{grid-column:3}
 </style>
 <style id="split3-css">
 /* 만 나이 테두리 없음 */
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{border:0!important;background:transparent!important;box-shadow:none!important}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{border:0!important;background:transparent!important;box-shadow:none!important}
 /* 키패드: 큰 테두리 안에 분할선 */
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{overflow:hidden}
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n){border:0!important;border-radius:0!important;border-right:1px solid #d5dbe3!important;border-bottom:1px solid #d5dbe3!important}
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:nth-child(5n){border-right:0!important}
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n+6){border-bottom:0!important}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{overflow:hidden}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n){border:0!important;border-radius:0!important;border-right:1px solid #d5dbe3!important;border-bottom:1px solid #d5dbe3!important}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:nth-child(5n){border-right:0!important}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n+6){border-bottom:0!important}
 /* 낮은 창: 키패드가 완료 위까지 꽉 차게 */
 @media (max-height:420px){
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
-#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
+#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
 }
-#app#app#app#app#app#app#app#app.only.wide #res .card.g-teen .swh{color:#0b6a8f!important}
-#app#app#app#app#app#app#app#app.only.wide #res .card.g-senior .swh{color:#5b2fa3!important}
-#app#app#app#app#app#app#app#app.only.wide #res .card.g-kid .swh{color:#8a5200!important}
+#app#app#app#app#app#app#app#app.only #res .card.g-teen .swh{color:#0b6a8f!important}
+#app#app#app#app#app#app#app#app.only #res .card.g-senior .swh{color:#5b2fa3!important}
+#app#app#app#app#app#app#app#app.only #res .card.g-kid .swh{color:#8a5200!important}
 </style>
 <style id="au-css">
 /* 청소년 4페이지: 30초 측정 / 음원 */
-#app#app#app#app#app#app#app#app.only.wide #res .card .swc button[hidden]{display:none!important}
-#app#app#app#app#app#app#app#app.only.wide #res .card .swh{display:flex;align-items:center;gap:4px}
-#app#app#app#app#app#app#app#app.only.wide #res .card .swtab{height:28px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#6b7280;font-size:14px;font-weight:800;white-space:nowrap}
-#app#app#app#app#app#app#app#app.only.wide #res .card .swtab.on{background:#dff1fa;color:#0b6a8f}
-#app#app#app#app#app#app#app#app.only.wide #res .card .swc .go{grid-row:1}
-#app#app#app#app#app#app#app#app.only.wide #res .card .swt.err{font-size:30px;color:#dc2626}
+#app#app#app#app#app#app#app#app.only #res .card .swc button[hidden]{display:none!important}
+#app#app#app#app#app#app#app#app.only #res .card .swh{display:flex;align-items:center;gap:4px}
+#app#app#app#app#app#app#app#app.only #res .card .swtab{height:28px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#6b7280;font-size:14px;font-weight:800;white-space:nowrap}
+#app#app#app#app#app#app#app#app.only #res .card .swtab.on{background:#dff1fa;color:#0b6a8f}
+#app#app#app#app#app#app#app#app.only #res .card .swc .go{grid-row:1}
+#app#app#app#app#app#app#app#app.only #res .card .swt.err{font-size:30px;color:#dc2626}
+</style>
+<style id="narrow-low-css">
+/* 좁고 낮은 분할창: 낮은 창과 같은 압축 배치 */
+@media (max-height:640px){
+#app#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .bt{margin-top:auto!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .tp{margin:0 0 4px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .tp input{height:34px!important;font-size:16px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .bd{gap:4px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .r>.sx,#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .r>output{height:38px!important;min-height:0!important;font-size:18px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .r>.agex{top:0;height:38px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swh{height:28px;line-height:28px}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swc button{height:40px;font-size:16px}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swn{height:50px}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swn .pm{font-size:28px}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swm{flex-direction:row;gap:10px}
+#app#app#app#app#app#app.only:not(.wide) #res .card .swm output{font-size:28px}
+#app#app#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
+#app#app#app#app#app#app#app#app.only:not(.wide) #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
+}
 </style>
 </body>
 </html>
