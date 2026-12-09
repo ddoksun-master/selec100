@@ -2039,7 +2039,7 @@ function post(){
           d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}}}
     else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}
     /* 이 창만: '수정'은 이름 바로 옆 */
-    if(d.dataset.ed==='1'&&app.classList.contains('only')){d.style.setProperty('width','auto','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','auto','important')}
+    if(d.dataset.ed==='1'&&(app.classList.contains('only')||app.classList.contains('tall'))){d.style.setProperty('width','auto','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','auto','important')}
     if(card.classList.contains('cur')||S.list.length===1){
       if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+((pg>lastPage)!==ageFirst()?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
       lastPage=pg}
@@ -2586,41 +2586,41 @@ later()})();
 </script>
 <style id="splitcin-css">
 /* 이 창(분할화면 가로형)만: 이름 / 남·여·만 나이 / 작은 키패드 */
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp{display:flex!important;flex:none!important;margin:0 0 6px!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp .x{display:none!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp input{flex:1 1 0!important;width:100%!important;min-width:0;height:48px!important;box-sizing:border-box;border:1.5px solid #c5ccd6!important;border-radius:8px;background:#fff;text-align:center;font-size:19px!important;font-weight:800}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx{order:1}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{order:2}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{flex:0 0 auto!important;grid-auto-rows:52px!important;grid-template-rows:repeat(2,52px)!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:52px!important;font-size:22px!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .tp{display:flex!important;flex:none!important;margin:0 0 6px!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .tp .x{display:none!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .tp input{flex:1 1 0!important;width:100%!important;min-width:0;height:48px!important;box-sizing:border-box;border:1.5px solid #c5ccd6!important;border-radius:8px;background:#fff;text-align:center;font-size:19px!important;font-weight:800}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx{order:1}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>output{order:2}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg{flex:0 0 auto!important;grid-auto-rows:52px!important;grid-template-rows:repeat(2,52px)!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button{height:52px!important;font-size:22px!important}
 /* 남 하늘 · 여 분홍: 테두리와 글씨만 */
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx{background:#fff!important;box-shadow:none!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){border:1.5px solid #bae6fd!important;color:#0369a1!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){border:1.5px solid #fbcfe8!important;color:#be185d!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){border:3px solid #0ea5e9!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){border:3px solid #ec4899!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx{background:#fff!important;box-shadow:none!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){border:1.5px solid #bae6fd!important;color:#0369a1!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){border:1.5px solid #fbcfe8!important;color:#be185d!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){border:3px solid #0ea5e9!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){border:3px solid #ec4899!important}
 /* 지우기: 아래 버튼은 없애고 만 나이 칸 안 ⌫ */
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .clr{display:none!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{flex:1 1 100%!important;grid-column:1/-1!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r{position:relative}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{padding:0 44px!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.agex{position:absolute;right:4px;top:4px;width:44px!important;height:40px!important;padding:0;border:0;background:transparent;color:#6b7280;display:flex;align-items:center;justify-content:center}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .clr{display:none!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .ok{flex:1 1 100%!important;grid-column:1/-1!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r{position:relative}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>output{padding:0 44px!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.agex{position:absolute;right:4px;top:4px;width:44px!important;height:40px!important;padding:0;border:0;background:transparent;color:#6b7280;display:flex;align-items:center;justify-content:center}
 /* 남·여 크기 = 숫자 1·2 칸 */
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r{height:52px!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx{height:52px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;font-size:22px!important}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){grid-area:1/1}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){grid-area:1/2}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{grid-area:1/3/2/6;height:52px!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.agex{top:6px}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r{height:52px!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx{height:52px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;font-size:22px!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){grid-area:1/1}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){grid-area:1/2}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>output{grid-area:1/3/2/6;height:52px!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.agex{top:6px}
 /* 완료 = 8·9·0 칸 너비 */
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
-#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{grid-column:3/6!important;width:auto!important;min-width:0!important;margin:0!important}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .ok{grid-column:3/6!important;width:auto!important;min-width:0!important;margin:0!important}
 </style>
 <script>
 /* 이 창(분할화면 가로형)만: 제목 줄에 숨겨진 이름칸을 입력칸 첫 줄로 */
 (function(){const a=document.getElementById('app'),r=document.getElementById('res');
-const move=()=>{if(!a.classList.contains('only'))return;
+const move=()=>{if(!(a.classList.contains('only')||a.classList.contains('tall')))return;
   r.querySelectorAll('.card.cin-open').forEach(c=>{const i=c.querySelector(':scope>.head input.nmi'),tp=c.querySelector(':scope>.cin:not(.nm)>.tp');
     if(i&&tp){i.removeAttribute('style');tp.prepend(i)}
     const row=c.querySelector(':scope>.cin:not(.nm) .r');
@@ -2632,7 +2632,7 @@ const move=()=>{if(!a.classList.contains('only'))return;
         cin.querySelector('.bt .clr').click();
         if(n){n.value=name;n.dispatchEvent(new Event('input'))}if(sex)sex.click()};
       row.append(b)}})};
-new MutationObserver(move).observe(r,{childList:true,subtree:true});move()})();
+new MutationObserver(move).observe(r,{childList:true,subtree:true});new MutationObserver(move).observe(a,{attributes:true,attributeFilter:['class']});move()})();
 </script>
 <style id="sw-css">
 #app#app#app#app#app #res .card.has-sw>.head>.cardx{display:none!important}
@@ -2680,14 +2680,14 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 <style id="short-css">
 /* 낮은 분할창(높이 420 이하): 입력·스톱워치가 카드 안에 다 들어오게 */
 @media (max-height:420px){
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp{margin:0 0 4px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .tp input{height:34px!important;font-size:16px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bd{gap:4px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{height:38px!important;min-height:0!important;font-size:18px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.agex{top:0;height:38px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
-#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .tp{margin:0 0 4px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .tp input{height:34px!important;font-size:16px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bd{gap:4px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx,#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>output{height:38px!important;min-height:0!important;font-size:18px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.agex{top:0;height:38px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
+#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
 #app#app#app#app#app#app #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
 #app#app#app#app#app#app #res .card .swh{height:28px;line-height:28px}
 #app#app#app#app#app#app #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
@@ -2700,20 +2700,20 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 </style>
 <style id="split2-css">
 /* 닫기·완료는 카드 맨 아래 */
-#app#app#app#app#app#app#app.only #res .card.cin-open{display:flex!important;flex-direction:column!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;margin-bottom:0!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bd{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt{flex:none!important}
-@media (max-height:420px){#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .bt{margin-top:auto!important}}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open{display:flex!important;flex-direction:column!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;margin-bottom:0!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bd{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt{flex:none!important}
+@media (max-height:420px){#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt{margin-top:auto!important}}
 /* 키패드: 칸 테두리 없이 큰 테두리 하나 */
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{gap:0!important;border:1.5px solid #c5ccd6!important;border-radius:10px;background:#fff}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:99px!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:active{background:rgba(29,78,216,.18)!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg{gap:0!important;border:1.5px solid #c5ccd6!important;border-radius:10px;background:#fff}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:99px!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button:active{background:rgba(29,78,216,.18)!important}
 /* 남·여: 테두리 없이, 선택하면 연한 색 */
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r{column-gap:0!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(n){border:0!important;background:transparent!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){background:#e0f2fe!important}
-#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){background:#fce7f3!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r{column-gap:0!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(n){border:0!important;background:transparent!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){background:#e0f2fe!important}
+#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){background:#fce7f3!important}
 /* 타이머: 시작 = 횟수 칸, 초기화 = + 칸 */
 #app#app#app#app#app#app#app #res .card .swc,#app#app#app#app#app#app#app #res .card .swn{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px!important;column-gap:8px!important}
 #app#app#app#app#app#app#app #res .card .swc .go{grid-column:1/3}
@@ -2721,16 +2721,16 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 </style>
 <style id="split3-css">
 /* 만 나이 테두리 없음 */
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .r>output{border:0!important;background:transparent!important;box-shadow:none!important}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .r>output{border:0!important;background:transparent!important;box-shadow:none!important}
 /* 키패드: 큰 테두리 안에 분할선 */
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{overflow:hidden}
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n){border:0!important;border-radius:0!important;border-right:1px solid #d5dbe3!important;border-bottom:1px solid #d5dbe3!important}
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:nth-child(5n){border-right:0!important}
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n+6){border-bottom:0!important}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg{overflow:hidden}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n){border:0!important;border-radius:0!important;border-right:1px solid #d5dbe3!important;border-bottom:1px solid #d5dbe3!important}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button:nth-child(5n){border-right:0!important}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n+6){border-bottom:0!important}
 /* 낮은 창: 키패드가 완료 위까지 꽉 차게 */
 @media (max-height:420px){
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
-#app#app#app#app#app#app#app#app.only #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
+#app#app#app#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
 }
 #app#app#app#app#app#app#app#app #res .card.g-teen .swh{color:#0b6a8f!important}
 #app#app#app#app#app#app#app#app #res .card.g-senior .swh{color:#5b2fa3!important}
