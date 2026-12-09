@@ -1273,6 +1273,8 @@ function decorate(){
       t.style.transition='none';t.style.transform='translateX('+pos+'px)'});
     const end=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(!drag)return;drag=false;swiped=true;
       pages.forEach(x=>x.style.visibility='');
+      /* 1등급에서 오른쪽으로 밀면 만 나이 칸 */
+      if(e.type==='pointerup'&&st.p===0&&dx>40){go(0);if(CP&&CP.no!==m.no)OPN[CP.no]=CP;CP=OPN[m.no]||{no:m.no,type:'age',age:m.age||'',sex:m.sex||'',name:m.name||''};delete OPN[m.no];S.cur=S.list.indexOf(m);commit();return}
       go(e.type==='pointerup'&&Math.abs(dx)>40?st.p+(dx<0?1:-1):st.p);setTimeout(()=>swiped=false,50)};
     w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
     w.addEventListener('click',e=>{if(swiped){swiped=false;e.stopPropagation()}},true);
@@ -2056,8 +2058,9 @@ function go(p,from){let card=from&&from.isConnected?from:null;
   const open=card.classList.contains('cin-open');
   if(p===2&&!open){const l=card.querySelector('.head .clink')||card.querySelector('.head .who');if(l)l.click()}
   else if(p===1&&open){const k=card.querySelector('.cin .bt .ok');if(k)k.click()}}
-/* 만 나이·성별이 저장된 카드는 옆으로 밀면 1·2·3등급만 넘어가고, 만 나이는 '수정'을 눌러야 열림 */
+/* 만 나이 칸 ↔ 종목 칸은 입력 전후 모두 좌우 어느 쪽으로 밀어도 넘어감. 등급 화면에서는 밀면 등급이 넘어감 */
 function ageSet(card){const cs=[...res.querySelectorAll('.card')];const i=cs.indexOf(card);const m=i<0?S.list[S.cur]:(S.list.length===cs.length?S.list[i]:S.list[S.cur]);return !!(m&&m.age&&m.sex)}
+function onGrade(card){return !!card&&!card.classList.contains('cin-open')&&!!card.querySelector('.pgw')}
 /* 옆으로 밀기 */
 let sx=0,sy=0,sg=false,sc0=null;
 res.addEventListener('pointerdown',e=>{sg=true;sx=e.clientX;sy=e.clientY;sc0=e.target.closest&&e.target.closest('.card')},true);
@@ -2065,12 +2068,12 @@ res.addEventListener('pointerdown',e=>{sg=true;sx=e.clientX;sy=e.clientY;sc0=e.t
 let dragOn=false;
 const bodyOf=c=>c?[...c.children].filter(k=>!k.classList.contains('head')):[];
 const setX=(c,v,anim)=>bodyOf(c).forEach(k=>{k.style.transition=anim?'transform .2s ease-out':'none';k.style.transform=v?'translateX('+v+'px)':''});
-res.addEventListener('pointermove',e=>{if(!sg||!sc0||ageSet(sc0)||sc0.querySelector('.swover'))return;const dx=e.clientX-sx,dy=e.clientY-sy;
+res.addEventListener('pointermove',e=>{if(!sg||!sc0||onGrade(sc0)||sc0.querySelector('.swover'))return;const dx=e.clientX-sx,dy=e.clientY-sy;
   if(!dragOn&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){dragOn=true;sc0.style.overflow='hidden'}
   if(dragOn){const lim=sc0.clientWidth*.5;setX(sc0,Math.max(-lim,Math.min(lim,dx*.7)),false)}},true);
 function endDrag(e,cancel){if(!sg)return;sg=false;const c=sc0,dx=e?e.clientX-sx:0,dy=e?e.clientY-sy:0;
   if(dragOn){dragOn=false;setX(c,0,true);setTimeout(()=>{bodyOf(c).forEach(k=>{k.style.transition='';k.style.transform=''});if(c)c.style.overflow=''},230)}
-  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&!ageSet(c)&&!c.querySelector('.swover'))go((dx<0)!==ageFirst()?2:1,c)}
+  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&c&&!onGrade(c)&&!c.querySelector('.swover'))go(c.classList.contains('cin-open')?1:2,c)}
 res.addEventListener('pointerup',e=>endDrag(e,false),true);
 res.addEventListener('pointercancel',e=>endDrag(e,true),true);
 /* 측정완료 (2페이지에서도 오른쪽 끝) */
