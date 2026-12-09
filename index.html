@@ -1251,12 +1251,14 @@ function decorate(){
     if(!m.age||!m.sex||PICKV[m.no]!==undefined)return;
     const w=mk('div','pgw'),t=mk('div','pgt'),dots=mk('div','dots');
     const pages=[0,1,2].map(k=>{const pg=mk('div','pg2');grade(pg,m,{g:k,fixed:true,p:0,edit:!none});pg.onclick=e=>{e.stopPropagation();if(pg._open)pg._open()};return pg});
-    const N=3;
+    /* 이 창(분할화면 가로형)만: 4페이지 = 1분 스톱워치 */
+    if(app.classList.contains('only')&&app.classList.contains('wide'))pages.push(swPage(m));
+    const N=pages.length;
     rows.replaceWith(w);pages.forEach(x=>{x.style.width=(100/N)+'%'});t.style.width=(N*100)+'%';t.append(...pages);w.append(t);card.append(dots);
     const go=p=>{p=Math.max(0,Math.min(N-1,p));st.p=p;t.style.transition='';t.style.transform='translateX('+(-p*100/N)+'%)';w.classList.add('on2');
       [...dots.children].forEach((d,i)=>{d.classList.toggle('on',i===p);d.setAttribute('aria-pressed',i===p)})};
-    for(let p=0;p<N;p++){const d=mk('button');d.type='button';d.setAttribute('aria-label',(p+1)+'등급');d.onclick=e=>{e.stopPropagation();go(p)};dots.append(d)}
-    go(Math.min(st.p||0,N-1));
+    for(let p=0;p<N;p++){const d=mk('button');d.type='button';d.setAttribute('aria-label',p<3?(p+1)+'등급':'스톱워치');d.onclick=e=>{e.stopPropagation();go(p)};dots.append(d)}
+    go(Math.min(st.p||0,N-1));w._go=go;
     /* 왼쪽으로 밀면 다음 페이지, 오른쪽으로 밀면 이전 페이지 (손가락·마우스 공통) */
     let x0=null,y0=0,drag=false,swiped=false;
     w.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;drag=false;swiped=false});
@@ -1272,6 +1274,50 @@ function decorate(){
     w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
     w.addEventListener('click',e=>{if(swiped){swiped=false;e.stopPropagation()}},true);
   })}
+/* 1분 스톱워치 + 횟수 (측정자별로 유지) */
+const SW=new WeakMap();
+/* 청소년은 30초, 그 외 1분 */
+const swOf=m=>{const dur=grpOf(m)==='teen'?30000:60000;if(!SW.has(m))SW.set(m,{dur,left:dur,end:0,n:0,tab:'sw'});const t=SW.get(m);if(t.dur!==dur){t.dur=dur;t.left=dur;t.end=0;t.tab='sw'}return t};
+/* 청소년 음원 */
+const AU=new Audio('sit_and_reach.mp3');AU.preload='none';let auOwner=null,auErr=false;
+AU.addEventListener('error',()=>auErr=true);
+const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+const swLeft=t=>t.end?Math.max(0,t.end-Date.now()):t.left;
+/* 소리: 시작 = 호루라기, 끝 = 삐 (파일 없이 만들어 냄) */
+let AC=null;
+const actx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){}return AC};
+function tone(freq,dur,type,trill){const c=actx();if(!c)return;const t0=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.02);g.gain.setValueAtTime(.5,t0+dur-.05);g.gain.linearRampToValueAtTime(0,t0+dur);
+  if(trill){const l=c.createOscillator(),d=c.createGain();l.frequency.value=28;d.gain.value=180;l.connect(d);d.connect(o.frequency);l.start(t0);l.stop(t0+dur)}
+  o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur)}
+const whistle=()=>tone(2300,.7,'sine',true);
+const beep=()=>tone(1000,1.2,'square',false);
+function swPage(m){
+  const t=swOf(m),teen=grpOf(m)==='teen',pg=mk('div','pg2 swp'),h=mk('div','swh',teen?null:'1분 스톱워치'),time=mk('output','swt'),ctl=mk('div','swc'),cnt=mk('div','swn'),num=mk('output');
+  const b=(c,x,fn)=>{const e=mk('button',c,x);e.type='button';e.onclick=ev=>{ev.stopPropagation();fn();paint()};return e};
+  const go=b('go','',()=>{if(t.end){t.left=swLeft(t);t.end=0}else{if(t.left<=0)t.left=t.dur;AU.pause();t.end=Date.now()+t.left;whistle()}});
+  const play=b('go','',()=>{
+    if(auOwner===m&&!AU.paused){AU.pause();return}
+    if(auOwner!==m){auOwner=m;try{AU.currentTime=0}catch(_){}}
+    if(auErr){auErr=false;AU.load()}
+    AU.play().then(paint).catch(()=>{auErr=true;paint()})});
+  const rs=b('rs','초기화',()=>{if(t.tab==='au'){AU.pause();try{AU.currentTime=0}catch(_){}}else{t.end=0;t.left=t.dur}t.n=0});
+  ctl.append(go,play,rs);
+  const tabs=[['sw','30초 측정'],['au','음원']].map(([k,x])=>{const e=b('swtab',x,()=>{t.tab=k;if(k==='sw')AU.pause();else if(t.end){t.left=swLeft(t);t.end=0}});e.dataset.k=k;return e});
+  if(teen)h.append(...tabs);
+  const minus=b('pm','−',()=>{t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{t.n++});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
+  const mid=mk('div','swm');mid.append(mk('small',null,'횟수'),num);cnt.append(minus,mid,plus);
+  function paint(){let l=swLeft(t);if(t.end&&l<=0){t.end=0;t.left=0;l=0;beep();try{navigator.vibrate&&navigator.vibrate(600)}catch(_){}}
+    const au=teen&&t.tab==='au',mine=auOwner===m;
+    const tx=au?(auErr?'음원 없음':mmss(mine?AU.currentTime:0)):mmss(Math.ceil(l/1000));
+    if(time.textContent!==tx)time.textContent=tx;time.classList.toggle('end',!au&&l===0);time.classList.toggle('err',au&&auErr);
+    go.hidden=au;play.hidden=!au;
+    const px=mine&&!AU.paused?'❚❚ 일시정지':'▶ 재생';if(play.textContent!==px)play.textContent=px;
+    tabs.forEach(e=>{e.classList.toggle('on',e.dataset.k===t.tab);e.setAttribute('aria-pressed',e.dataset.k===t.tab)});
+    const gx=t.end?'정지':'시작';if(go.textContent!==gx)go.textContent=gx;if(num.textContent!==String(t.n))num.textContent=t.n}
+  pg._paint=paint;pg.onclick=e=>e.stopPropagation();pg.append(h,time,ctl,cnt);paint();return pg}
+setInterval(()=>{if(auOwner&&!S.list.includes(auOwner)){AU.pause();auOwner=null}res.querySelectorAll('.swp').forEach(x=>x._paint())},200);
 window.GR={grade,st:m=>{if(!state.has(m))state.set(m,{p:0,g:0});return state.get(m)}};
 new MutationObserver(decorate).observe(res,{childList:true});
 new MutationObserver(decorate).observe(app,{attributes:true,attributeFilter:['class']});
@@ -1982,6 +2028,8 @@ function post(){
         if(b.width>0&&hw>0){ratio=b.width/hw;ni.style.setProperty('flex','none','important');ni.style.setProperty('width',Math.max(60,a.right-il)+'px','important');
           d.style.setProperty('width',b.width+'px','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}}}
     else{d.style.setProperty('width',(ratio*100)+'%','important');d.style.setProperty('margin-left','auto','important');d.style.setProperty('margin-right','8px','important')}
+    /* 이 창만: '수정'은 이름 바로 옆 */
+    if(d.dataset.ed==='1'&&app.classList.contains('only')&&app.classList.contains('wide')){d.style.setProperty('width','auto','important');d.style.setProperty('margin-left','8px','important');d.style.setProperty('margin-right','auto','important')}
     if(card.classList.contains('cur')||S.list.length===1){
       if(lastPage&&pg!==lastPage&&card.animate)card.animate([{transform:'translateX('+((pg>lastPage)!==ageFirst()?36:-36)+'px)',opacity:.25},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'});
       lastPage=pg}
@@ -2147,7 +2195,7 @@ function toggleMenu(btn,dir){
   if(dir==='here'){/* 하단 추가: 버튼 자리 그대로 */menu.style.bottom='auto';menu.style.top=Math.max(6,Math.min(r.top+r.height/2-mh/2,innerHeight-mh-6))+'px'}
   else if(dir==='up'){menu.style.top='auto';menu.style.bottom=(innerHeight-r.top+6)+'px'}
   else{menu.style.bottom='auto';menu.style.top=(r.bottom+6)+'px'}}
-document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!e.target.closest('.add.top,#res .add,.os .ad'))closeMenu()},true);
+document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!e.target.closest('.add.top,#res .add,.os .ad,#nomem'))closeMenu()},true);
 addEventListener('resize',closeMenu);
 function pickGroup(k){
   closeMenu();
@@ -2220,6 +2268,7 @@ new MutationObserver(go).observe($('tabs'),{childList:true});
 new MutationObserver(go).observe($('res'),{childList:true,subtree:true});
 let AUTOCLOSE=false;
 const nm=document.createElement('div');nm.id='nomem';nm.setAttribute('role','status');nm.innerHTML='<div class="dv"><b>회원을 선택하세요</b></div>';document.body.appendChild(nm);
+nm.style.cursor='pointer';nm.onclick=e=>{e.stopPropagation();const t=document.querySelector('#bar .add.top');if(t)toggleMenu(t,'dn')};
 new MutationObserver(()=>{try{window.__fz&&window.__fz()}catch(e){}}).observe(nm,{attributes:true,attributeFilter:['class']});
 const selph=()=>{const z=S.list.length===0,only=$('app').classList.contains('only');
   nm.classList.toggle('open',z&&!only);
@@ -2450,6 +2499,222 @@ cb.addEventListener('click',function(){if(!WAS)return;WAS=false;setTimeout(funct
 #app#app#app#app.tall:not(.solo):not(.only) #folder,#app#app#app#app.tall:not(.solo):not(.only) #foot{display:none!important}
 #app#app#app#app.tall:not(.solo):not(.only) #res{flex:none!important;height:calc(50% - 8px)!important}
 #app#app#app#app.tall:not(.solo):not(.only)~#doneov{display:none!important}
+</style>
+<style id="osinfo-css">
+#osinfo{position:fixed;left:12px;right:12px;z-index:13;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px 0}
+#osinfo[hidden]{display:none}
+#osinfo input,#osinfo button{box-sizing:border-box;min-width:0;padding:0;border:1.5px solid #c5ccd6;border-radius:8px;background:#fff;color:#111827;font:inherit;font-size:18px;font-weight:800;text-align:center;touch-action:manipulation}
+#osinfo input,#osinfo>button{height:50px!important;margin:0}
+#osinfo .n{grid-column:span 8;width:auto!important}
+#osinfo .a{grid-column:span 6;width:auto!important;margin-left:3px!important}
+#osinfo>button{grid-column:span 3;margin:0 3px!important}
+#osinfo .n{margin-right:3px!important}
+/* 남 하늘색 · 여 분홍색 (연하게) */
+#osinfo>button[data-v="남"]{background:#fff;border:1.5px solid #bae6fd;color:#0369a1}
+#osinfo>button[data-v="여"]{background:#fff;border:1.5px solid #fbcfe8;color:#be185d}
+#osinfo>button[data-v="남"].on{border:3px solid #0ea5e9}
+#osinfo>button[data-v="여"].on{border:3px solid #ec4899}
+/* 나이칸 안의 지우기 */
+#osinfo .n{grid-area:1/1/2/9}
+#osinfo>button[data-v="남"]{grid-area:1/9/2/12}
+#osinfo>button[data-v="여"]{grid-area:1/12/2/15}
+#osinfo .a{grid-area:1/15/2/21;padding-right:56px!important}
+#osinfo>button.clr{grid-area:1/15/2/21;justify-self:end;align-self:center;z-index:1;width:56px;height:40px!important;margin:0 8px 0 0!important;border:0;background:transparent;color:#6b7280;font-size:15px}
+#osinfo .kp{grid-row:2}
+#osinfo .kp{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:56px;gap:0;box-sizing:border-box;border:1.5px solid #c5ccd6;border-radius:8px;background:#fff}
+#osinfo .kp button{font-size:24px}
+#osinfo .kp button{position:relative;z-index:0;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
+#osinfo .kp button::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(29,78,216,.18);transform:translate(-50%,-50%);opacity:0;transition:opacity .35s}
+#osinfo .kp button.hit::before,#osinfo .kp button:active::before{opacity:1;transition:none}
+/* 키패드는 만 나이 칸 아래에만 */
+#osinfo .kp{grid-area:2/15/3/21!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:56px!important}
+#osinfo .kp button:nth-child(10){grid-column:2}
+#osinfo .kp[hidden]{display:none!important}
+#osinfo .kp button.ok{grid-column:3;color:#1d4ed8;font-size:18px}
+#osinfo .a{cursor:pointer}
+#osinfo .kp button::before{width:40px;height:40px}
+</style>
+<div id="osinfo" hidden><input class="n" maxlength="10" placeholder="이름" aria-label="이름" autocomplete="off"><button type="button" data-v="남">남</button><button type="button" data-v="여">여</button><input class="a" maxlength="2" inputmode="none" readonly placeholder="만 나이" aria-label="만 나이" autocomplete="off"><button type="button" class="clr" aria-label="지우기"><svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 2h17a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L2 11z"/><path d="M14 7l8 8M22 7l-8 8"/></svg></button><div class="kp" hidden></div></div>
+<script>
+/* 축소(한줄보기): 위쪽 분할선 아래 이름·성별·만 나이 한 줄 */
+(function(){const box=document.getElementById('osinfo'),n=box.querySelector('.n'),a=box.querySelector('.a'),sx=[...box.querySelectorAll(':scope>button[data-v]')],kp=box.querySelector('.kp');
+const cur=()=>S.list[Math.min(S.cur,S.list.length-1)];
+let q=0;
+function sync(){q=0;const m=cur(),on=document.body.classList.contains('one1')&&!!m;if(box.hidden===on)box.hidden=!on;if(!on){save();return}
+  if(who&&who!==m)save();
+  const t=(document.getElementById('os-top').getBoundingClientRect().bottom+10)+'px';if(box.style.top!==t)box.style.top=t;
+  if(document.activeElement!==n&&n.value!==(m.name||''))n.value=m.name||'';
+  if(!who&&a.value!==String(m.age||''))a.value=m.age||'';
+  sx.forEach(b=>b.classList.toggle('on',b.dataset.v===m.sex))}
+const later=()=>{if(!q)q=requestAnimationFrame(sync)};
+new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});addEventListener('resize',later);
+n.onchange=()=>{const m=cur();if(m){m.name=n.value.trim();commit()}};
+n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)n.blur()};
+/* 만 나이 숫자판(만 나이 칸 아래): 3x3 + 0. 두 자리를 누르면 바로 저장, 한 자리는 잠시 뒤 저장 */
+let who=null,val='',tm=0;
+const save=()=>{clearTimeout(tm);const m=who;who=null;if(!m||!S.list.includes(m)||!val)return;const pv=setOf(m);m.age=val;afterAge(m,pv);commit();later()};
+['1','2','3','4','5','6','7','8','9','0'].forEach(d=>{const b=document.createElement('button');b.type='button';b.textContent=d;
+  b.onclick=e=>{e.stopPropagation();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),250);const m=cur();if(!m)return;if(who!==m){save();who=m;val=''}
+    val=(val+d).replace(/^0+/,'');a.value=val;clearTimeout(tm);if(val.length>=2)save();else tm=setTimeout(save,1500)};kp.append(b)});
+box.querySelector('.clr').onclick=e=>{e.stopPropagation();clearTimeout(tm);who=null;val='';a.value='';const m=cur();if(!m)return;const pv=setOf(m);m.age='';afterAge(m,pv);commit();later()};
+/* 만 나이 칸을 누르면 열리고, 완료를 누르면 닫힘 */
+const okb=document.createElement('button');okb.type='button';okb.className='ok';okb.textContent='완료';kp.append(okb);
+let kpFor=null;
+okb.onclick=e=>{e.stopPropagation();save();kp.hidden=true;kpFor=null};
+a.onclick=e=>{e.stopPropagation();const m=cur();if(!m)return;kp.hidden=false;kpFor=m};
+new MutationObserver(()=>{if(!kp.hidden&&(!document.body.classList.contains('one1')||cur()!==kpFor)){save();kp.hidden=true;kpFor=null}}).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+sx.forEach(b=>b.onclick=()=>{const m=cur();if(m){m.sex=b.dataset.v;commit();later()}});
+later()})();
+</script>
+<style id="splitcin-css">
+/* 이 창(분할화면 가로형)만: 이름 / 남·여·만 나이 / 작은 키패드 */
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp{display:flex!important;flex:none!important;margin:0 0 6px!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp .x{display:none!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp input{flex:1 1 0!important;width:100%!important;min-width:0;height:48px!important;box-sizing:border-box;border:1.5px solid #c5ccd6!important;border-radius:8px;background:#fff;text-align:center;font-size:19px!important;font-weight:800}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx{order:1}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{order:2}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{flex:0 0 auto!important;grid-auto-rows:52px!important;grid-template-rows:repeat(2,52px)!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{height:52px!important;font-size:22px!important}
+/* 남 하늘 · 여 분홍: 테두리와 글씨만 */
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx{background:#fff!important;box-shadow:none!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){border:1.5px solid #bae6fd!important;color:#0369a1!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){border:1.5px solid #fbcfe8!important;color:#be185d!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){border:3px solid #0ea5e9!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){border:3px solid #ec4899!important}
+/* 지우기: 아래 버튼은 없애고 만 나이 칸 안 ⌫ */
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .clr{display:none!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .ok{flex:1 1 100%!important;grid-column:1/-1!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r{position:relative}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{padding:0 44px!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.agex{position:absolute;right:4px;top:4px;width:44px!important;height:40px!important;padding:0;border:0;background:transparent;color:#6b7280;display:flex;align-items:center;justify-content:center}
+/* 남·여 크기 = 숫자 1·2 칸 */
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r{height:52px!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx{height:52px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;font-size:22px!important}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(1){grid-area:1/1}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(2){grid-area:1/2}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{grid-area:1/3/2/6;height:52px!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.agex{top:6px}
+/* 완료 = 8·9·0 칸 너비 */
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:6px!important;width:100%!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .ok{grid-column:3/6!important;width:auto!important;min-width:0!important;margin:0!important}
+</style>
+<script>
+/* 이 창(분할화면 가로형)만: 제목 줄에 숨겨진 이름칸을 입력칸 첫 줄로 */
+(function(){const a=document.getElementById('app'),r=document.getElementById('res');
+const move=()=>{if(!(a.classList.contains('only')&&a.classList.contains('wide')))return;
+  r.querySelectorAll('.card.cin-open').forEach(c=>{const i=c.querySelector(':scope>.head input.nmi'),tp=c.querySelector(':scope>.cin:not(.nm)>.tp');
+    if(i&&tp){i.removeAttribute('style');tp.prepend(i)}
+    const row=c.querySelector(':scope>.cin:not(.nm) .r');
+    if(row&&!row.querySelector('.agex')){const b=document.createElement('button');b.type='button';b.className='agex';b.setAttribute('aria-label','만 나이 지우기');
+      b.innerHTML='<svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 2h17a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L2 11z"/><path d="M14 7l8 8M22 7l-8 8"/></svg>';
+      /* 만 나이만 지움: 전체 지우기를 누른 뒤 이름·성별은 되돌림 */
+      b.onpointerdown=b.onmousedown=e=>e.preventDefault();
+      b.onclick=e=>{e.stopPropagation();const cin=row.closest('.cin'),n=cin.querySelector('input.nmi'),name=n?n.value:'',sex=row.querySelector('.sx.on');
+        cin.querySelector('.bt .clr').click();
+        if(n){n.value=name;n.dispatchEvent(new Event('input'))}if(sex)sex.click()};
+      row.append(b)}})};
+new MutationObserver(move).observe(r,{childList:true,subtree:true});move()})();
+</script>
+<style id="sw-css">
+#app#app#app#app#app.only.wide #res .card.has-sw>.head>.cardx{display:none!important}
+#app#app#app#app#app.only.wide #res .card>.head>.swbtn{flex:none;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+#app#app#app#app#app.only.wide #res .card .dots button:nth-child(4)::before{content:'⏱'}
+#app#app#app#app#app.only.wide #res .card .swp{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:0 10px 10px!important;box-sizing:border-box!important}
+#app#app#app#app#app.only.wide #res .card .swh{height:34px;line-height:34px;flex:none;font-size:16px;font-weight:900;color:#1c6b3a;text-align:left;padding-left:6px}
+#app#app#app#app#app.only.wide #res .card .swt{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#111827;font-variant-numeric:tabular-nums}
+#app#app#app#app#app.only.wide #res .card .swt.end{color:#dc2626}
+#app#app#app#app#app.only.wide #res .card .swc{display:flex;gap:8px;flex:none}
+#app#app#app#app#app.only.wide #res .card .swc button{height:52px;border-radius:10px;font-size:19px;font-weight:800;border:1.5px solid #c5ccd6;background:#fff;color:#374151}
+#app#app#app#app#app.only.wide #res .card .swc .go{flex:2;background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#app#app#app#app#app.only.wide #res .card .swc .rs{flex:1}
+#app#app#app#app#app.only.wide #res .card .swn{display:flex;gap:8px;flex:none;align-items:stretch;height:78px}
+#app#app#app#app#app.only.wide #res .card .swn .pm{flex:0 0 84px;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;font-size:36px;font-weight:800;color:#111827;touch-action:manipulation}
+#app#app#app#app#app.only.wide #res .card .swm{flex:1;min-width:0;border:1.5px solid #c5ccd6;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#app#app#app#app#app.only.wide #res .card .swm small{font-size:13px;font-weight:700;color:#6b7280}
+#app#app#app#app#app.only.wide #res .card .swm output{font-size:36px;font-weight:900;line-height:1.1;color:#111827}
+</style>
+<script>
+/* 이 창만: 등급 화면이 있으면 X 자리에 스톱워치 버튼 → 4페이지 (삭제는 상단 이름의 X) */
+(function(){const a=document.getElementById('app'),r=document.getElementById('res');
+const add=()=>{const on=a.classList.contains('only')&&a.classList.contains('wide');
+  r.querySelectorAll('.card').forEach(c=>{const hd=c.querySelector(':scope>.head'),w=c.querySelector('.pgw');if(!hd)return;
+    const has=on&&!!w&&!!c.querySelector('.swp')&&!c.classList.contains('cin-open');let b=hd.querySelector(':scope>.swbtn');
+    if(c.classList.contains('has-sw')!==has)c.classList.toggle('has-sw',has);
+    if(!has){if(b)b.remove();return}
+    if(b)return;
+    b=document.createElement('button');b.type='button';b.className='swbtn';b.setAttribute('aria-label','스톱워치');
+    b.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9M10 2h4M12 2v3M18.5 7l1.5-1.5"/></svg>';
+    b.onclick=e=>{e.stopPropagation();const x=c.querySelector('.pgw');if(x&&x._go)x._go(3)};hd.append(b)})};
+new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
+</script>
+<style id="short-css">
+/* 낮은 분할창(높이 420 이하): 입력·스톱워치가 카드 안에 다 들어오게 */
+@media (max-height:420px){
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp{margin:0 0 4px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .tp input{height:34px!important;font-size:16px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bd{gap:4px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r,#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx,#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{height:38px!important;min-height:0!important;font-size:18px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.agex{top:0;height:38px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{grid-template-rows:repeat(2,38px)!important;grid-auto-rows:38px!important;gap:4px 6px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{height:38px!important;font-size:19px!important}
+#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt,#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt .ok{height:36px!important;min-height:0!important;flex:none!important}
+#app#app#app#app#app#app.only.wide #res .card .swp{gap:5px!important;padding:0 8px 6px!important}
+#app#app#app#app#app#app.only.wide #res .card .swh{height:28px;line-height:28px}
+#app#app#app#app#app#app.only.wide #res .card .swt{font-size:52px;line-height:1;overflow:hidden}
+#app#app#app#app#app#app.only.wide #res .card .swc button{height:40px;font-size:16px}
+#app#app#app#app#app#app.only.wide #res .card .swn{height:50px}
+#app#app#app#app#app#app.only.wide #res .card .swn .pm{font-size:28px}
+#app#app#app#app#app#app.only.wide #res .card .swm{flex-direction:row;gap:10px}
+#app#app#app#app#app#app.only.wide #res .card .swm output{font-size:28px}
+}
+</style>
+<style id="split2-css">
+/* 닫기·완료는 카드 맨 아래 */
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open{display:flex!important;flex-direction:column!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;margin-bottom:0!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bd{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt{flex:none!important}
+@media (max-height:420px){#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .bt{margin-top:auto!important}}
+/* 키패드: 칸 테두리 없이 큰 테두리 하나 */
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{gap:0!important;border:1.5px solid #c5ccd6!important;border-radius:10px;background:#fff}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:99px!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:active{background:rgba(29,78,216,.18)!important}
+/* 남·여: 테두리 없이, 선택하면 연한 색 */
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r{column-gap:0!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx:nth-of-type(n){border:0!important;background:transparent!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(1){background:#e0f2fe!important}
+#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>.sx.on:nth-of-type(2){background:#fce7f3!important}
+/* 타이머: 시작 = 횟수 칸, 초기화 = + 칸 */
+#app#app#app#app#app#app#app.only.wide #res .card .swc,#app#app#app#app#app#app#app.only.wide #res .card .swn{display:grid!important;grid-template-columns:84px minmax(0,1fr) 84px!important;column-gap:8px!important}
+#app#app#app#app#app#app#app.only.wide #res .card .swc .go{grid-column:1/3}
+#app#app#app#app#app#app#app.only.wide #res .card .swc .rs{grid-column:3}
+</style>
+<style id="split3-css">
+/* 만 나이 테두리 없음 */
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .r>output{border:0!important;background:transparent!important;box-shadow:none!important}
+/* 키패드: 큰 테두리 안에 분할선 */
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{overflow:hidden}
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n){border:0!important;border-radius:0!important;border-right:1px solid #d5dbe3!important;border-bottom:1px solid #d5dbe3!important}
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:nth-child(5n){border-right:0!important}
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button:nth-child(n+6){border-bottom:0!important}
+/* 낮은 창: 키패드가 완료 위까지 꽉 차게 */
+@media (max-height:420px){
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
+#app#app#app#app#app#app#app#app.only.wide #res .card.cin-open .cin:not(.nm) .kg button{height:auto!important;min-height:0!important;font-size:22px!important}
+}
+#app#app#app#app#app#app#app#app.only.wide #res .card.g-teen .swh{color:#0b6a8f!important}
+#app#app#app#app#app#app#app#app.only.wide #res .card.g-senior .swh{color:#5b2fa3!important}
+#app#app#app#app#app#app#app#app.only.wide #res .card.g-kid .swh{color:#8a5200!important}
+</style>
+<style id="au-css">
+/* 청소년 4페이지: 30초 측정 / 음원 */
+#app#app#app#app#app#app#app#app.only.wide #res .card .swc button[hidden]{display:none!important}
+#app#app#app#app#app#app#app#app.only.wide #res .card .swh{display:flex;align-items:center;gap:4px}
+#app#app#app#app#app#app#app#app.only.wide #res .card .swtab{height:28px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#6b7280;font-size:14px;font-weight:800;white-space:nowrap}
+#app#app#app#app#app#app#app#app.only.wide #res .card .swtab.on{background:#dff1fa;color:#0b6a8f}
+#app#app#app#app#app#app#app#app.only.wide #res .card .swc .go{grid-row:1}
+#app#app#app#app#app#app#app#app.only.wide #res .card .swt.err{font-size:30px;color:#dc2626}
 </style>
 </body>
 </html>
