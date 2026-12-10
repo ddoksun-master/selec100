@@ -847,11 +847,11 @@ function render(){
     const rows=el('div','rows');card.append(rows);
     catsOf(m).forEach((c,i)=>{const r=el('div','row');color(r,c);
       r.append(el('i',null,c.tag));
-      if((only||FPK)&&(m.sel[i]===null||EDIT[m.no]===i||PICKV[m.no]==='all')){
+      if((only||FPK)&&(m.sel[i]===null||EDIT[m.no]===i||(PICKV[m.no]==='all'&&EDIT[m.no]===undefined))){
         r.classList.add('pick');const o=el('div','opts');
         c.items.forEach((it,ii)=>{const b=btn('opt'+(m.sel[i]===ii&&EDIT[m.no]!==i?' on':''),it.alt||it.name,e=>{e.stopPropagation();const was=done(m);m.sel[i]=ii;delete EDIT[m.no];if(PICKV[m.no]!==undefined&&(PICKV[m.no]!=='all'||m.sel.every(v=>v!==null)))delete PICKV[m.no];S.cur=n;JUST=m.no+':'+i;commit();JUST=null;if(FPK&&!was&&done(m)&&!m.age&&!m.sex&&!m.name)openInfo(n,true);if(done(m))showDone(m)});color(b,c);o.append(b)});
         r.append(o)}
-      else{r.append(el('strong',null,m.sel[i]===null?'—':c.items[m.sel[i]].name));
+      else{if(EDIT[m.no]!==undefined&&EDIT[m.no]!==i&&m.sel[i]!==null)r.style.setProperty('visibility','hidden','important');r.style.pointerEvents='none';r.append(el('strong',null,m.sel[i]===null?'—':c.items[m.sel[i]].name));
         if(only||FPK)r.append(btn('act fix','수정',e=>{e.stopPropagation();EDIT[m.no]=i;PICKV[m.no]='all';S.cur=n;if(!only){step=i}render();if(!only){const cl=document.querySelectorAll('.col')[i];if(cl)pop(cl)}}))}
       if(JUST===m.no+':'+i)r.classList.add('pop');
       /* 7:3: 결과 줄을 누르면 왼쪽 선택칸이 그 종목으로 */
@@ -1316,7 +1316,7 @@ function swPage(m){
   ctl.append(go,play,rs);
   const tabs=[['sw','30초 측정'],['au','음원']].map(([k,x])=>{const e=b('swtab',x,()=>{t.tab=k;if(k==='sw')AU.pause();else if(t.end){t.left=swLeft(t);t.end=0}});e.dataset.k=k;return e});
   if(teen)h.append(...tabs);
-  const minus=b('pm','−',()=>{t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{t.n++});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
+  const tick=()=>{try{navigator.vibrate&&navigator.vibrate(14)}catch(_){}};const minus=b('pm','−',()=>{tick();t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{tick();t.n++});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
   const mid=mk('div','swm');mid.append(mk('small',null,'횟수'),num);cnt.append(minus,mid,plus);
   function paint(){let l=swLeft(t);if(t.end&&l<=0){t.end=0;t.left=0;l=0;beep();try{navigator.vibrate&&navigator.vibrate(600)}catch(_){}}
     const au=teen&&t.tab==='au',mine=auOwner===m;
@@ -2828,6 +2828,15 @@ new MutationObserver(later).observe(r,{childList:true,subtree:true,characterData
 }
 #app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go+.go{grid-column:3/5}
 #app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go.stop{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm{transition:transform .08s,background-color .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;user-select:none}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm:active{transform:scale(.93);background:#dbe4f3!important;border-color:#93a8d1!important;box-shadow:inset 0 4px 10px rgba(30,64,175,.28)!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc button:active{transform:scale(.96);filter:brightness(.88)}
+@media (min-height:421px){
+#app#app#app#app#app#app#app#app#app#app #res .card .swp{grid-template-rows:auto 40px 90px 239px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm{min-height:90px}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm output{font-size:62px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm{font-size:64px!important}
+}
 </style>
 
 </body>
