@@ -851,7 +851,7 @@ function render(){
         r.classList.add('pick');const o=el('div','opts');
         c.items.forEach((it,ii)=>{const b=btn('opt'+(m.sel[i]===ii&&EDIT[m.no]!==i?' on':''),it.alt||it.name,e=>{e.stopPropagation();const was=done(m);m.sel[i]=ii;delete EDIT[m.no];if(PICKV[m.no]!==undefined&&(PICKV[m.no]!=='all'||m.sel.every(v=>v!==null)))delete PICKV[m.no];S.cur=n;JUST=m.no+':'+i;commit();JUST=null;if(FPK&&!was&&done(m)&&!m.age&&!m.sex&&!m.name)openInfo(n,true);if(done(m))showDone(m)});color(b,c);o.append(b)});
         r.append(o)}
-      else{if(EDIT[m.no]!==undefined&&EDIT[m.no]!==i&&m.sel[i]!==null)r.style.setProperty('visibility','hidden','important');r.style.pointerEvents='none';r.append(el('strong',null,m.sel[i]===null?'—':c.items[m.sel[i]].name));
+      else{if(EDIT[m.no]!==undefined&&EDIT[m.no]!==i&&m.sel[i]!==null){r.style.setProperty('visibility','hidden','important');r.style.pointerEvents='none'}r.append(el('strong',null,m.sel[i]===null?'—':c.items[m.sel[i]].name));
         if(only||FPK)r.append(btn('act fix','수정',e=>{e.stopPropagation();EDIT[m.no]=i;PICKV[m.no]='all';S.cur=n;if(!only){step=i}render();if(!only){const cl=document.querySelectorAll('.col')[i];if(cl)pop(cl)}}))}
       if(JUST===m.no+':'+i)r.classList.add('pop');
       /* 7:3: 결과 줄을 누르면 왼쪽 선택칸이 그 종목으로 */
@@ -2069,12 +2069,12 @@ res.addEventListener('pointerdown',e=>{sg=true;sx=e.clientX;sy=e.clientY;sc0=e.t
 let dragOn=false;
 const bodyOf=c=>c?[...c.children].filter(k=>!k.classList.contains('head')):[];
 const setX=(c,v,anim)=>bodyOf(c).forEach(k=>{k.style.transition=anim?'transform .2s ease-out':'none';k.style.transform=v?'translateX('+v+'px)':''});
-res.addEventListener('pointermove',e=>{if(!sg||!sc0||onGrade(sc0)||sc0.querySelector('.swover'))return;const dx=e.clientX-sx,dy=e.clientY-sy;
+res.addEventListener('pointermove',e=>{if(!sg||!sc0||onGrade(sc0))return;const dx=e.clientX-sx,dy=e.clientY-sy;
   if(!dragOn&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){dragOn=true;sc0.style.overflow='hidden'}
   if(dragOn){const lim=sc0.clientWidth*.5;setX(sc0,Math.max(-lim,Math.min(lim,dx*.7)),false)}},true);
 function endDrag(e,cancel){if(!sg)return;sg=false;const c=sc0,dx=e?e.clientX-sx:0,dy=e?e.clientY-sy:0;
   if(dragOn){dragOn=false;setX(c,0,true);setTimeout(()=>{bodyOf(c).forEach(k=>{k.style.transition='';k.style.transform=''});if(c)c.style.overflow=''},230)}
-  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&c&&!onGrade(c)&&!c.querySelector('.swover'))go(c.classList.contains('cin-open')?1:2,c)}
+  if(!cancel&&Math.abs(dx)>40&&Math.abs(dy)<Math.abs(dx)*.8&&c&&!onGrade(c)){const sb=c.querySelector(':scope>.swover')&&c.querySelector('.head .swbtn');if(sb)sb.click();go(c.classList.contains('cin-open')?1:2,c)}}
 res.addEventListener('pointerup',e=>endDrag(e,false),true);
 res.addEventListener('pointercancel',e=>endDrag(e,true),true);
 /* 측정완료 (2페이지에서도 오른쪽 끝) */
@@ -2758,7 +2758,13 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 </style>
 <style id="sxwarn-css">
 #app#app#app#app#app#app#app#app#app #res .card .cin.nosex .kg{opacity:.25!important;pointer-events:none!important}
+#app.only#app#app#app#app#app#app#app#app #res .card .cin.nosex .kg{opacity:1!important;visibility:hidden!important}
 #res .card .cin .sxwarn{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:17px;font-weight:900;white-space:nowrap;pointer-events:none}
+#res .card .cin .sxwarn.bs{gap:8px;padding:0;pointer-events:auto}
+#res .card .cin .sxwarn button{flex:1 1 0;height:100%;max-height:96px;border:0;border-radius:12px;font-size:28px;font-weight:900;cursor:pointer}
+#res .card .cin .sxwarn button.m{background:#dbeafe;color:#1d4ed8}
+#res .card .cin .sxwarn button.f{background:#fce7f3;color:#be185d}
+#res .card .cin .sxwarn button:active{filter:brightness(.9);transform:scale(.97)}
 </style>
 <script>
 /* 레이아웃 카드: 만 나이(두 자리)를 넣었는데 성별이 없으면 키패드를 흐리게 하고 안내. 나이를 지우거나 성별을 고르면 원래대로 */
@@ -2767,7 +2773,12 @@ const paint=()=>{r.querySelectorAll('.card .cin:not(.nm)').forEach(c=>{const o=c
   const on=/\d{2}/.test(o.textContent)&&!c.querySelector('.r .sx.on');let w=c.querySelector('.sxwarn');
   if(c.classList.contains('nosex')!==on)c.classList.toggle('nosex',on);
   if(!on){if(w)w.remove();return}
-  if(!w){w=document.createElement('div');w.className='sxwarn';w.textContent='성별을 선택하세요';c.append(w)}
+  const bs=document.getElementById('app').classList.contains('only');
+  if(w&&(w.classList.contains('bs')!==bs)){w.remove();w=null}
+  if(!w){w=document.createElement('div');w.className='sxwarn'+(bs?' bs':'');
+  if(!bs)w.textContent='성별을 선택하세요';else
+  [['남','m'],['여','f']].forEach(([t,k])=>{const b=document.createElement('button');b.type='button';b.className=k;b.textContent=t;
+   b.addEventListener('click',e=>{e.stopPropagation();const x=[...c.querySelectorAll('.r .sx')].find(y=>y.textContent.trim()===t);if(x)x.click()});w.append(b)});c.append(w);w.dataset.st=''}
   if(getComputedStyle(c).position==='static')c.style.position='relative';
   const a=kg.getBoundingClientRect(),b=c.getBoundingClientRect(),st=(a.top-b.top)+'px|'+(a.left-b.left)+'px|'+a.width+'px|'+a.height+'px';
   if(w.dataset.st!==st){w.dataset.st=st;const [t,l,wd,h]=st.split('|');Object.assign(w.style,{top:t,left:l,width:wd,height:h})}})};
@@ -2831,13 +2842,46 @@ new MutationObserver(later).observe(r,{childList:true,subtree:true,characterData
 #app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm{transition:transform .08s,background-color .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;user-select:none}
 #app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm:active{transform:scale(.93);background:#dbe4f3!important;border-color:#93a8d1!important;box-shadow:inset 0 4px 10px rgba(30,64,175,.28)!important}
 #app#app#app#app#app#app#app#app#app#app #res .card .swp .swc button:active{transform:scale(.96);filter:brightness(.88)}
-@media (min-height:421px){
-#app#app#app#app#app#app#app#app#app#app #res .card .swp{grid-template-rows:auto 40px 90px 239px!important}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm{min-height:90px}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm output{font-size:62px!important}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm{font-size:64px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp{grid-template-rows:auto 52px 56px 135px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt{grid-area:2/3/3/5!important;justify-content:flex-end!important;padding:0 6px 0 0!important;font-size:42px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{grid-area:2/1/3/2!important;height:52px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{grid-area:2/2/3/3!important;height:52px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go+.go{grid-column:1/3!important}
+@media (max-height:380px){
+#app#app#app#app#app#app#app#app#app#app #res .card .swp{grid-template-rows:auto 46px 40px minmax(0,1fr)!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt{font-size:36px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{height:46px!important}
 }
+@media (min-height:421px){
+#app#app#app#app#app#app#app#app#app#app #res .card .swp{grid-template-rows:auto calc(52px + clamp(0px,calc(100vh - 420px),230px)*.14) calc(56px + clamp(0px,calc(100vh - 420px),230px)*.30) calc(135px + clamp(0px,calc(100vh - 420px),230px)*.56)!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{height:calc(52px + clamp(0px,calc(100vh - 420px),230px)*.14)!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt{font-size:calc(42px + clamp(0px,calc(100vh - 420px),230px)*.08)!important}
+}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{background:transparent!important;border:0!important;box-shadow:none!important;color:#1d4ed8!important;font-size:24px!important;font-weight:900!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go.stop{background:transparent!important;border:0!important;color:#dc2626!important}
 </style>
 
+<style id="sw-layout2-css">
+/* 시간은 가운데, 시작·초기화는 횟수 칸 안 양쪽 */
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt{grid-area:2/1/3/5!important;justify-content:center!important;text-align:center;padding:0!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{grid-area:3/1/4/2!important;height:auto!important;align-self:stretch;margin:5px 0 5px 8px;z-index:2;position:relative}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{grid-area:3/4/4/5!important;height:auto!important;align-self:stretch;margin:5px 8px 5px 0;z-index:2;position:relative}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go+.go{grid-column:1/2!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{font-size:20px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm{padding:0 22%!important}
+</style>
+<style id="tosel-css">
+#res .card .cin .bt .tosel{display:none}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .tosel{display:block!important;grid-column:1/3!important;width:auto!important;min-width:0!important;margin:0!important;height:100%!important;align-self:stretch;border:1.5px solid #1d4ed8!important;border-radius:8px;background:#fff!important;color:#1d4ed8!important;font-size:16px;font-weight:800;padding:0}
+#app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .tosel:active{filter:brightness(.92)}
+</style>
+<script>
+/* 만 나이 칸(1페이지) 닫기 왼쪽에 '종목선택' 버튼 → 2페이지(종목선택)로 이동 */
+(function(){const r=document.getElementById('res');
+const add=()=>r.querySelectorAll('.card .cin:not(.nm) .bt').forEach(b=>{if(b.querySelector('.tosel'))return;const ok=b.querySelector('.ok');if(!ok)return;
+  const t=document.createElement('button');t.type='button';t.className='tosel';t.textContent='종목선택';
+  t.onpointerdown=t.onmousedown=e=>e.preventDefault();t.onclick=e=>{e.stopPropagation();ok.click()};b.insertBefore(t,ok)});
+new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
+</script>
 </body>
 </html>
