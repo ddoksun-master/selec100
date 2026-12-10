@@ -1301,8 +1301,8 @@ function ding(a,b){const c=actx();if(!c)return;const t0=c.currentTime+.02;
   [[a,0,.11,8],[b,.13,.35,9]].forEach(([f,at,d,k])=>[[1,.4],[2,.1]].forEach(([h,v])=>{const o=c.createOscillator(),g=c.createGain(),s=t0+at;o.frequency.value=f*h;
     g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.005);g.gain.exponentialRampToValueAtTime(v*Math.exp(-k*(d-.005)),s+d-.005);g.gain.linearRampToValueAtTime(0,s+d);
     o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}))}
-const whistle=()=>ding(1047,1568);
-const beep=()=>ding(1568,1047);
+const whistle=()=>tone(2900,.22,'sine',true);
+const beep=()=>{tone(2000,.13,'sine');setTimeout(()=>tone(2000,.13,'sine'),210)};
 function swPage(m){
   const t=swOf(m),teen=grpOf(m)==='teen',pg=mk('div','pg2 swp'),h=mk('div','swh',teen?null:'1분 스톱워치'),time=mk('output','swt'),ctl=mk('div','swc'),cnt=mk('div','swn'),num=mk('output');
   const b=(c,x,fn)=>{const e=mk('button',c,x);e.type='button';e.onclick=ev=>{ev.stopPropagation();fn();paint()};return e};
@@ -2883,6 +2883,9 @@ const off=()=>{if(!last)return;const b=last;tm=setTimeout(()=>b.classList.remove
 ['pointerup','pointercancel','touchend','touchcancel'].forEach(t=>document.addEventListener(t,off,true));
 })();
 </script>
+<style id="rs-flat-css">
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{border:0!important;box-shadow:none!important;background:transparent!important}
+</style>
 <style id="tosel-css">
 #res .card .cin .bt .tosel{display:none}
 #app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .tosel{display:block!important;grid-column:1/3!important;width:auto!important;min-width:0!important;margin:0!important;height:100%!important;align-self:stretch;border:1.5px solid #1d4ed8!important;border-radius:8px;background:#fff!important;color:#1d4ed8!important;font-size:16px;font-weight:800;padding:0}
