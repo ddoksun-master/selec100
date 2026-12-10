@@ -1316,7 +1316,7 @@ function swPage(m){
   ctl.append(go,play,rs);
   const tabs=[['sw','30초 측정'],['au','음원']].map(([k,x])=>{const e=b('swtab',x,()=>{t.tab=k;if(k==='sw')AU.pause();else if(t.end){t.left=swLeft(t);t.end=0}});e.dataset.k=k;return e});
   if(teen)h.append(...tabs);
-  const tick=()=>{try{navigator.vibrate&&navigator.vibrate(14)}catch(_){}};const minus=b('pm','−',()=>{tick();t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{tick();t.n++});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
+  const tick=()=>{};const minus=b('pm','−',()=>{tick();t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{tick();t.n++});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
   const mid=mk('div','swm');mid.append(mk('small',null,'횟수'),num);cnt.append(minus,mid,plus);
   function paint(){let l=swLeft(t);if(t.end&&l<=0){t.end=0;t.left=0;l=0;beep();try{navigator.vibrate&&navigator.vibrate(600)}catch(_){}}
     const au=teen&&t.tab==='au',mine=auOwner===m;
@@ -2862,14 +2862,27 @@ new MutationObserver(later).observe(r,{childList:true,subtree:true,characterData
 </style>
 
 <style id="sw-layout2-css">
-/* 시간은 가운데, 시작·초기화는 횟수 칸 안 양쪽 */
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt{grid-area:2/1/3/5!important;justify-content:center!important;text-align:center;padding:0!important}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{grid-area:3/1/4/2!important;height:auto!important;align-self:stretch;margin:5px 0 5px 8px;z-index:2;position:relative}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{grid-area:3/4/4/5!important;height:auto!important;align-self:stretch;margin:5px 8px 5px 0;z-index:2;position:relative}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go+.go{grid-column:1/2!important}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{font-size:20px!important}
-#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm{padding:0 22%!important}
+/* 시간 왼쪽(가운데 정렬), 시작·초기화는 시간 오른쪽 */
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt{grid-area:2/1/3/3!important;justify-content:center!important;text-align:center;padding:0!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{grid-area:2/3/3/4!important;height:auto!important;align-self:stretch;margin:0;z-index:2;position:relative;font-size:22px!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{grid-area:2/4/3/5!important;height:auto!important;align-self:stretch;margin:0;z-index:2;position:relative}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go,#app#app#app#app#app#app#app#app#app#app #res .card .swp.norst .swc .go+.go{grid-column:3/5!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swm{padding:0!important}
 </style>
+<style id="sw-press-css">
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm,#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc button{touch-action:manipulation;transition:none!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swn .pm.hit{transform:scale(.93);background:#dbe4f3!important;border-color:#93a8d1!important;box-shadow:inset 0 4px 10px rgba(30,64,175,.28)!important}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc button.hit{transform:scale(.96);filter:brightness(.88)}
+</style>
+<script>
+/* 누르는 즉시 눌림 표시(:active 지연 방지) */
+(function(){const Q='.swp .pm,.swp .swc button';let last=null,tm=0;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest(Q);if(!b)return;clearTimeout(tm);if(last)last.classList.remove('hit');b.classList.add('hit');last=b;
+  if(b.classList.contains('pm')){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},true);
+const off=()=>{if(!last)return;const b=last;tm=setTimeout(()=>b.classList.remove('hit'),70);last=null};
+['pointerup','pointercancel','touchend','touchcancel'].forEach(t=>document.addEventListener(t,off,true));
+})();
+</script>
 <style id="tosel-css">
 #res .card .cin .bt .tosel{display:none}
 #app#app#app#app#app:is(.only,.tall) #res .card.cin-open .cin:not(.nm) .bt .tosel{display:block!important;grid-column:1/3!important;width:auto!important;min-width:0!important;margin:0!important;height:100%!important;align-self:stretch;border:1.5px solid #1d4ed8!important;border-radius:8px;background:#fff!important;color:#1d4ed8!important;font-size:16px;font-weight:800;padding:0}
