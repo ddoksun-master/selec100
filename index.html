@@ -1301,6 +1301,12 @@ function ding(a,b){const c=actx();if(!c)return;const t0=c.currentTime+.02;
   [[a,0,.11,8],[b,.13,.35,9]].forEach(([f,at,d,k])=>[[1,.4],[2,.1]].forEach(([h,v])=>{const o=c.createOscillator(),g=c.createGain(),s=t0+at;o.frequency.value=f*h;
     g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.005);g.gain.exponentialRampToValueAtTime(v*Math.exp(-k*(d-.005)),s+d-.005);g.gain.linearRampToValueAtTime(0,s+d);
     o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}))}
+/* 플러스 누를 때: 유리잔(높고 맑게) '띠링' */
+function glassUp(){const c=actx();if(!c)return;const t0=c.currentTime+.01;
+  [[1568,0],[2349,.07]].forEach(([f,at])=>[[1,1],[2.32,.45],[4.25,.2],[6.63,.08]].forEach(([m,a])=>{const fr=f*m;if(fr>12000)return;
+    const o=c.createOscillator(),g=c.createGain(),s=t0+at,d=.3,k=11*Math.pow(m,.6);o.frequency.value=fr;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(a*.35,s+.0015);g.gain.exponentialRampToValueAtTime(.0001,s+Math.min(d,Math.log(a*.35/.0001)/k));
+    o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d)}))}
 const whistle=()=>tone(2900,.22,'sine',true);
 const beep=()=>{tone(2000,.13,'sine');setTimeout(()=>tone(2000,.13,'sine'),210)};
 function swPage(m){
@@ -1316,7 +1322,7 @@ function swPage(m){
   ctl.append(go,play,rs);
   const tabs=[['sw','30초 측정'],['au','음원']].map(([k,x])=>{const e=b('swtab',x,()=>{t.tab=k;if(k==='sw')AU.pause();else if(t.end){t.left=swLeft(t);t.end=0}});e.dataset.k=k;return e});
   if(teen)h.append(...tabs);
-  const tick=()=>{};const minus=b('pm','−',()=>{tick();t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{tick();t.n++});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
+  const tick=()=>{};const minus=b('pm','−',()=>{tick();t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{tick();t.n++;glassUp()});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
   const mid=mk('div','swm');mid.append(mk('small',null,'횟수'),num);cnt.append(minus,mid,plus);
   function paint(){let l=swLeft(t);if(t.end&&l<=0){t.end=0;t.left=0;l=0;beep();try{navigator.vibrate&&navigator.vibrate(600)}catch(_){}}
     const au=teen&&t.tab==='au',mine=auOwner===m;
