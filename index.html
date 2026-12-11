@@ -1312,7 +1312,7 @@ const beep=()=>{tone(2000,.13,'sine');setTimeout(()=>tone(2000,.13,'sine'),210)}
 function swPage(m){
   const t=swOf(m),teen=grpOf(m)==='teen',pg=mk('div','pg2 swp'),h=mk('div','swh',teen?null:'1분 스톱워치'),time=mk('output','swt'),ctl=mk('div','swc'),cnt=mk('div','swn'),num=mk('output');
   const b=(c,x,fn)=>{const e=mk('button',c,x);e.type='button';e.onclick=ev=>{ev.stopPropagation();fn();paint()};return e};
-  const go=b('go','',()=>{if(t.end){t.left=swLeft(t);t.end=0}else{if(t.left<=0)t.left=t.dur;AU.pause();t.end=Date.now()+t.left;whistle()}});
+  const go=b('go','',()=>{if(t.pre){t.pre=0;t._cn=0;paint();return}if(t.end){t.left=swLeft(t);t.end=0}else{t.pre=Date.now()+1000;t._cn=0;AU.pause();setTimeout(paint,1005)}paint()});
   const play=b('go','',()=>{
     if(auOwner===m&&!AU.paused){AU.pause();return}
     if(auOwner!==m){auOwner=m;try{AU.currentTime=0}catch(_){}}
@@ -1320,19 +1320,21 @@ function swPage(m){
     AU.play().then(paint).catch(()=>{auErr=true;paint()})});
   const rs=b('rs','초기화',()=>{if(t.tab==='au'){AU.pause();try{AU.currentTime=0}catch(_){}}else{t.end=0;t.left=t.dur}t.n=0});
   ctl.append(go,play,rs);
-  const tabs=[['sw','30초 측정'],['au','음원']].map(([k,x])=>{const e=b('swtab',x,()=>{t.tab=k;if(k==='sw')AU.pause();else if(t.end){t.left=swLeft(t);t.end=0}});e.dataset.k=k;return e});
+  const tabs=[['sw','30초 측정'],['au','음원']].map(([k,x])=>{const e=b('swtab',x,()=>{t.pre=0;t.tab=k;if(k==='sw')AU.pause();else if(t.end){t.left=swLeft(t);t.end=0}});e.dataset.k=k;return e});
   if(teen)h.append(...tabs);
   const tick=()=>{};const minus=b('pm','−',()=>{tick();t.n=Math.max(0,t.n-1)}),plus=b('pm','+',()=>{tick();t.n++;glassUp()});minus.setAttribute('aria-label','횟수 빼기');plus.setAttribute('aria-label','횟수 더하기');
   const mid=mk('div','swm');mid.append(mk('small',null,'횟수'),num);cnt.append(minus,mid,plus);
-  function paint(){let l=swLeft(t);if(t.end&&l<=0){t.end=0;t.left=0;l=0;beep();try{navigator.vibrate&&navigator.vibrate(600)}catch(_){}}
+  function paint(){if(t.pre&&Date.now()>=t.pre){t.pre=0;t._cn=0;if(t.left<=0)t.left=t.dur;t.end=Date.now()+t.left;whistle()}
+    let l=swLeft(t);if(t.end&&l<=0){t.end=0;t.left=0;l=0;beep();try{navigator.vibrate&&navigator.vibrate(600)}catch(_){}}
     const au=teen&&t.tab==='au',mine=auOwner===m;
-    const tx=au?(auErr?'음원 없음':mmss(mine?AU.currentTime:0)):mmss(Math.ceil(l/1000));
+    const cd=!au&&t.pre?Math.max(1,Math.ceil((t.pre-Date.now())/1000)):0;if(cd)t._cn=cd;
+    const tx=cd?'준비':au?(auErr?'음원 없음':mmss(mine?AU.currentTime:0)):mmss(Math.ceil(l/1000));time.classList.toggle('cd',!!cd);
     if(time.textContent!==tx)time.textContent=tx;time.classList.toggle('end',!au&&l===0);time.classList.toggle('err',au&&auErr);
     go.hidden=au;play.hidden=!au;
     {const show=au?(mine&&AU.paused&&AU.currentTime>0):(!t.end&&t.left<t.dur);rs.hidden=!show;pg.classList.toggle('norst',!show)}
     const px=mine&&!AU.paused?'❚❚ 일시정지':'▶ 재생';if(play.textContent!==px)play.textContent=px;
     tabs.forEach(e=>{e.classList.toggle('on',e.dataset.k===t.tab);e.setAttribute('aria-pressed',e.dataset.k===t.tab)});
-    const gx=t.end?'정지':'시작';if(go.textContent!==gx)go.textContent=gx;go.classList.toggle('stop',!!t.end);if(num.textContent!==String(t.n))num.textContent=t.n}
+    const gx=t.pre?'취소':t.end?'정지':'준비 시작';if(go.textContent!==gx)go.textContent=gx;go.classList.toggle('stop',!!(t.end||t.pre));if(num.textContent!==String(t.n))num.textContent=t.n}
   pg._paint=paint;pg.onclick=e=>e.stopPropagation();pg.append(h,time,ctl,cnt);paint();return pg}
 setInterval(()=>{if(auOwner&&!S.list.includes(auOwner)){AU.pause();auOwner=null}res.querySelectorAll('.swp').forEach(x=>x._paint())},200);
 window.GR={grade,st:m=>{if(!state.has(m))state.set(m,{p:0,g:0});return state.get(m)}};
@@ -2891,6 +2893,14 @@ const off=()=>{if(!last)return;const b=last;tm=setTimeout(()=>b.classList.remove
 </script>
 <style id="rs-flat-css">
 #app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .rs{border:0!important;box-shadow:none!important;background:transparent!important}
+</style>
+<style id="cd-css">
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swt.cd{font-size:44px!important;color:#dc2626!important;font-weight:900}
+</style>
+<style id="gobtn-css">
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go{font-size:18px!important;line-height:1.1;white-space:nowrap;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go small{font-size:15px;font-weight:800;opacity:.9}
+#app#app#app#app#app#app#app#app#app#app #res .card .swp .swc .go b{font-size:20px;font-weight:900}
 </style>
 <style id="tosel-css">
 #res .card .cin .bt .tosel{display:none}
