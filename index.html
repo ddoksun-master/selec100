@@ -2765,7 +2765,7 @@ new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
 #app#app#app#app#app#app#app#app #res .card .swt.err{font-size:30px;color:#dc2626}
 </style>
 <style id="sxwarn-css">
-#app#app#app#app#app#app#app#app#app #res .card .cin.nosex .kg{opacity:.25!important;pointer-events:none!important}
+#app#app#app#app#app#app#app#app#app #res .card .cin.nosex .kg{visibility:hidden!important}
 #app.only#app#app#app#app#app#app#app#app #res .card .cin.nosex .kg{opacity:1!important;visibility:hidden!important}
 #res .card .cin .sxwarn{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:17px;font-weight:900;white-space:nowrap;pointer-events:none}
 #res .card .cin .sxwarn.bs{gap:8px;padding:0;pointer-events:auto}
@@ -2781,7 +2781,7 @@ const paint=()=>{r.querySelectorAll('.card .cin:not(.nm)').forEach(c=>{const o=c
   const on=/\d{2}/.test(o.textContent)&&!c.querySelector('.r .sx.on');let w=c.querySelector('.sxwarn');
   if(c.classList.contains('nosex')!==on)c.classList.toggle('nosex',on);
   if(!on){if(w)w.remove();return}
-  const bs=document.getElementById('app').classList.contains('only');
+  const bs=true;
   if(w&&(w.classList.contains('bs')!==bs)){w.remove();w=null}
   if(!w){w=document.createElement('div');w.className='sxwarn'+(bs?' bs':'');
   if(!bs)w.textContent='성별을 선택하세요';else
@@ -2914,6 +2914,154 @@ const add=()=>r.querySelectorAll('.card .cin:not(.nm) .bt').forEach(b=>{if(b.que
   const t=document.createElement('button');t.type='button';t.className='tosel';t.textContent='종목선택';
   t.onpointerdown=t.onmousedown=e=>e.preventDefault();t.onclick=e=>{e.stopPropagation();ok.click()};b.insertBefore(t,ok)});
 new MutationObserver(add).observe(r,{childList:true,subtree:true});add()})();
+</script>
+<style id="sxwarn-all-css">
+/* 정보 창·한줄보기 키패드: 만 나이를 넣었는데 성별이 없으면 숫자를 흐리게 하고 안내 (카드 키패드와 같은 방식) */
+#modal #kp.nosex>button{visibility:hidden!important}
+#osinfo#osinfo .kp.nosex>button:not(.ok){opacity:.25!important;pointer-events:none!important}
+.sxmsg.big{gap:8px}
+.sxmsg.big button{flex:1 1 0;height:100%;max-height:96px;border:0;border-radius:12px;font-size:28px;font-weight:900;cursor:pointer;pointer-events:auto}
+.sxmsg.big button.m{background:#dbeafe;color:#1d4ed8}
+.sxmsg.big button.f{background:#fce7f3;color:#be185d}
+#osinfo#osinfo .kp:not([hidden])~.warn{display:none!important}
+.sxmsg{position:fixed;z-index:2147483000;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:17px;font-weight:900;white-space:nowrap;pointer-events:none}
+.sxmsg[hidden]{display:none}
+</style>
+<script>
+(function(){
+const mk=()=>{const d=document.createElement('div');d.className='sxmsg';d.textContent='성별을 선택하세요';d.hidden=true;document.body.append(d);return d};
+const big=host=>{const d=mk();d.textContent='';d.classList.add('big');
+  [['남','m'],['여','f']].forEach(([t,c])=>{const b=document.createElement('button');b.type='button';b.className=c;b.textContent=t;
+    b.onclick=e=>{e.stopPropagation();const x=[...document.querySelectorAll('#sx button')].find(y=>y.textContent.trim()===t);if(x)x.click()};d.append(b)});
+  host.append(d);return d};
+const list=[
+  {msg:big(document.getElementById('modal')),kp:()=>document.querySelector('#modal.open #kp'),age:()=>document.getElementById('fa').value,sex:()=>!!document.querySelector('#sx button.on')},
+  {msg:mk(),kp:()=>document.querySelector('#osinfo:not([hidden]) .kp:not([hidden])'),age:()=>document.querySelector('#osinfo .a').value,sex:()=>!!document.querySelector('#osinfo>button[data-v].on')}];
+const paint=()=>{list.forEach(t=>{const k=t.kp(),on=!!k&&/\d{2}/.test(t.age())&&!t.sex();
+  document.querySelectorAll('.kp.nosex,#kp.nosex').forEach(e=>{if(e===k&&!on)e.classList.remove('nosex')});
+  if(t.msg.hidden===on)t.msg.hidden=!on;if(!on)return;
+  if(!k.classList.contains('nosex'))k.classList.add('nosex');
+  const r=[...k.querySelectorAll('button:not(.ok)')].map(b=>b.getBoundingClientRect()).filter(r=>r.width);
+  const l=Math.min(...r.map(x=>x.left)),tp=Math.min(...r.map(x=>x.top)),w=Math.max(...r.map(x=>x.right))-l,h=Math.max(...r.map(x=>x.bottom))-tp;
+  Object.assign(t.msg.style,{left:l+'px',top:tp+'px',width:w+'px',height:h+'px'})})};
+let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;paint()})};
+new MutationObserver(m=>{if(m.some(x=>!(x.target.closest&&x.target.closest('.sxmsg'))))later()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+addEventListener('click',()=>setTimeout(later,0),true);addEventListener('resize',later);addEventListener('scroll',later,true);later()})();
+</script>
+<style id="goal-css">
+#res .card .gi{position:relative}
+#res .card .gi .goalb{position:absolute;left:82px;top:50%;transform:translateY(-50%);border:0;border-radius:99px;background:#5b2fa3;color:#fff;padding:5px 9px;font:800 13px sans-serif;white-space:nowrap;z-index:2;cursor:pointer}
+#res .card .mk{position:absolute;left:0;right:0;bottom:0;z-index:50;background:#fff;border-radius:0 0 12px 12px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;color:#16181d;box-sizing:border-box;overflow:auto;touch-action:pan-y}
+#res .card .mk *{box-sizing:border-box}
+.mk .mk-mh{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:900;color:#5b2fa3}
+.mk .mk-mh button{border:0;background:none;color:#dc2626;font-size:15px;font-weight:800;padding:4px 6px}
+.mk .mk-ch{display:flex;gap:6px;flex:none}
+.mk .mk-ch button{flex:1;min-width:0;border:1.5px solid #c5ccd6;border-radius:8px;background:#fff;padding:3px 0;font-size:12px;color:#6b7280}
+.mk .mk-ch b{display:block;font-size:18px;color:#111;min-height:22px}
+.mk .mk-ch .on{border:2.5px solid #1d4ed8}
+.mk .mk-kg{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:5px;flex:1 1 0;min-height:76px}
+.mk .mk-kg button{border:0;border-radius:8px;background:#f3f4f6;font-size:22px;font-weight:800;min-height:0;height:auto!important}
+.mk .mk-ok{flex:none;border:0;border-radius:9px;background:#1d4ed8;color:#fff;padding:9px;font-weight:800;font-size:17px}
+.mk .mk-ok:disabled{opacity:.3}
+.mk .mk-gr{flex:1 1 0;min-height:36px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;background:#f6f2fd;padding:0 14px;font-size:18px;font-weight:800}
+.mk .mk-gr b{font-size:clamp(24px,6vh,34px)}.mk .mk-gr small{font-size:14px;color:#4b5563;margin-left:4px}
+.mk table{border-collapse:collapse;width:100%;flex:1;text-align:center}
+.mk th{font-size:13px;color:#6b7280;border-bottom:2px solid #c5ccd6;padding:2px}
+.mk td{font-size:22px;font-weight:900;border-bottom:1px solid #e5e7eb}
+.mk td:first-child{background:#f6f2fd;font-size:18px;color:#5b2fa3}
+.mk .mk-nt{font-size:12px;color:#6b7280;text-align:center;flex:none}
+.mk .mk-hd{font-size:15px;font-weight:800;text-align:center;flex:none}
+.mk .mk-bd{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;background:#fde8e8;color:#c81e1e;font:800 12px sans-serif;font-style:normal;vertical-align:middle;white-space:nowrap;text-align:center;line-height:1.15}
+.mk .mk-bd i{display:block;font-style:normal;font-size:13px}
+.mk th .mk-bd{display:block;margin:1px 0 0;font-size:11px;padding:0 2px}
+.mk .mk-bn{font-size:12px;font-weight:800;color:#c81e1e;text-align:center}
+@media (max-height:420px){
+.mk .mk-bn{font-size:11px;line-height:1.1}.mk .mk-bd i{display:inline;margin-left:3px;font-size:inherit}
+.mk td{font-size:15px;padding:0;line-height:1.15}.mk th{font-size:11px;padding:0;line-height:1.15}.mk th .mk-bd{display:inline;margin-left:3px;font-size:10px}
+#res .card .mk{gap:3px;padding:4px 8px 6px}.mk .mk-mh{font-size:15px}.mk .mk-ch button{padding:0;font-size:11px}.mk .mk-ch b{font-size:15px;min-height:18px}
+.mk .mk-hd{font-size:13px}.mk .mk-gr{min-height:28px;font-size:15px}.mk .mk-gr b{font-size:23px}.mk .mk-nt{display:none}.mk .mk-kg{min-height:60px}.mk .mk-kg button{font-size:18px}.mk .mk-ok{padding:5px;font-size:15px}}
+.card .head .who .nl .mk-pi{margin-left:7px;font-size:16px;font-weight:700;color:#374151;white-space:nowrap}
+@container (max-width:300px){.card .head .who .nl .mk-pi{font-size:13px;margin-left:4px}}
+@container (max-width:230px){#app#app#app .card .head .who .nl .mk-pi{font-size:11px;margin-left:3px;letter-spacing:-.3px}#app#app#app .card .head .who .nl b{font-size:15px!important;flex:none}}
+</style>
+<script>
+/* 심폐 목표 심박수: 국민체력100 최대산소섭취량 공식을 심박수에 대해 거꾸로 계산 */
+(function(){
+const R=document.getElementById('res');
+const data=new Map();let cur=null; /* cur={no,kind,field,view} */
+const info=no=>{if(!data.has(no))data.set(no,{ht:'',wt:'',rest:'',h3:''});return data.get(no)};
+const memberOf=card=>{const name=(card.querySelector('.head .who b')||{}).textContent;const cards=[...R.querySelectorAll('.card')];
+  return S.list.length===cards.length?S.list[cards.indexOf(card)]:(S.list.find(m=>title(m)===name)||S.list[S.cur])};
+const isTeen=card=>!!card.querySelector('.stk.teen')||card.classList.contains('g-teen');
+/* 카드의 1·2·3등급 페이지에서 해당 줄의 기준값(최대산소섭취량)을 읽음 */
+const targets=(card,kind)=>[...card.querySelectorAll('.pgt>.pg2')].map(p=>{const g=[...p.querySelectorAll('.gi')].find(x=>(x.querySelector('.gl b')||{}).textContent===kind);return g?parseFloat(g.querySelector('.gv').textContent):NaN}).filter(v=>!isNaN(v)).slice(0,3);
+/* 3등급 신체조성: 3등급 페이지의 BMI·체지방률 기준을 읽어, BMI가 벗어나면 알림(체지방률이 기준 안이면 가능) */
+function body3(card,d){
+  const p=card.querySelectorAll('.pgt>.pg2')[2];if(!p||!(+d.ht>0&&+d.wt>0))return null;
+  const row=n=>{const g=[...p.querySelectorAll('.gi')].find(x=>(x.querySelector('.gl b')||{}).textContent===n);return g?g.querySelector('.gv').textContent:''};
+  const bt=row('BMI(㎏/㎡)'),r=bt.match(/[0-9.]+/g);if(!r)return null;
+  const bmi=Math.round(+d.wt/(+d.ht/100)**2*10)/10;let w='';
+  if(r.length>1){if(bmi<+r[0])w='BMI 미달';else if(bmi>+r[1])w='BMI 초과'}else if(bmi>=+r[0])w='BMI 초과';
+  if(!w)return null;
+  let f=(row('체지방률').match(/[0-9.]+(~[0-9.]+)?/)||[''])[0];if(f)f+=f.includes('~')?'%':'% 미만';
+  return{w,v:bmi.toFixed(1),note:'BMI '+(r.length>1?r[0]+'~'+r[1]:r[0]+' 미만')+', 체지방률 '+f+' 가능'}}
+function limit(m,teen,kind,d,T,h3){
+  const a=+m.age,h=+d.ht,w=+d.wt,male=m.sex==='남';let base,k;
+  if(kind==='스텝검사'){base=male?70.597-.246*a+.077*h-.222*w:54.337-.185*a+.097*h-.246*w;k=male?.147:.122}
+  else if(teen){base=67.813+7.997*(male?1:0)+.351*a-.717*(w/(h/100)**2)+.097*h3;k=.217}
+  else if(male){base=73.587-.253*a+.103*h-.248*w-.083*(+d.rest)+.226*h3;k=.305}
+  else{base=60.503-.177*a+.094*h-.257*w-.036*(+d.rest)+.095*h3;k=.186}
+  return Math.floor((base-T)/k+1e-9)}
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const B=(c,x,f)=>{const b=E('button',c,x);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
+const LB={ht:'키',wt:'몸무게',rest:'안정시',h3:'3분'};
+function build(card,m,box){
+  const {kind}=cur,teen=isTeen(card),d=info(m.no),step=kind==='스텝검사',T=targets(card,kind);
+  const need=['ht','wt'].concat(!step&&!teen?['rest']:[]),ready=need.every(k=>+d[k]>0);
+  const fields=need.concat(step?[]:['h3']);
+  const head=E('div','mk-mh');head.append(E('span',null,'목표 심박수 · '+(step?'스텝검사':'트레드밀 6분')),B(null,'닫기',()=>{cur=null;paint()}));box.append(head);
+  const ch=E('div','mk-ch');fields.forEach(k=>{const b=B(cur.field===k?'on':'','',()=>{cur.field=k;cur.fresh=true;paint()});b.append(LB[k],E('b',null,d[k]||(k==='h3'?'\u00a0':'—')));ch.append(b)});box.append(ch);
+  if(cur.field){
+    const kg=E('div','mk-kg');['1','2','3','4','5','⌫','6','7','8','9','0','.'].forEach(c=>kg.append(B(null,c,()=>{const f=cur.field;let v=cur.fresh?'':d[f];cur.fresh=false;
+      if(c==='⌫')v=d[f].slice(0,-1);else if(c==='.'){if(v&&!v.includes('.'))v+='.'}else if(v.replace('.','').length<(f==='wt'||f==='ht'?4:3))v+=c;
+      d[f]=v;paint()})));box.append(kg);
+    const i=fields.indexOf(cur.field),next=fields.slice(i+1).find(k=>k!=='h3'&&!(+d[k]>0));
+    const ok=B('mk-ok',next?'다음 ('+LB[next]+')':'목표 보기',()=>{cur.field=next||null;cur.fresh=true;paint()});
+    ok.disabled=cur.field!=='h3'&&!(+d[cur.field]>0);box.append(ok);return}
+  if(!ready){cur.field=need.find(k=>!(+d[k]>0));cur.fresh=true;box.textContent='';build(card,m,box);return}
+  const grades=h3=>T.map(t=>limit(m,teen,kind,d,t,h3));
+  const show=v=>v>0?v:'—';
+  const bc=body3(card,d),warn=()=>E('div','mk-bn',bc.note),badge=()=>{const e=E('em','mk-bd',bc.w);e.append(E('i',null,bc.v));return e};
+  if(step||+d.h3>0){
+    box.append(E('div','mk-hd',step?'3분 스텝 후 1분간 회복기 심박수가':'6분째 심박수가'));
+    grades(+d.h3).forEach((v,i)=>{const r=E('div','mk-gr'),s=E('span');s.append(E('b',null,show(v)),E('small',null,'회 이하'));const n=E('span',null,(i+1)+'등급');if(i===2&&bc)n.append(badge());r.append(n,s);box.append(r)});
+    if(bc)box.append(warn());
+    box.append(E('div','mk-nt',(step?'':'3분 '+d.h3+' 기준 · ')+'공식 추정값 · 심폐지구력 기준만'))}
+  else{
+    const t=E('table'),hr=t.insertRow(),h2=t.insertRow(),a3=E('th',null,'3분 예상값'),a6=E('th',null,'6분 시');a3.rowSpan=2;a6.colSpan=T.length;a6.style.borderBottom='1px solid #c5ccd6';hr.append(a3,a6);T.forEach((_,i)=>{const th=E('th',null,(i+1)+'등급');if(i===2&&bc)th.append(badge());h2.append(th)});
+    [100,110,120,130].forEach(h=>{const r=t.insertRow();r.insertCell().textContent=h;grades(h).forEach(v=>r.insertCell().textContent=show(v))});
+    box.append(t);if(bc)box.append(warn());box.append(E('div','mk-nt','표의 숫자 = 6분 심박수가 이 값 이하 · 추정값'))}}
+function paint(){
+  R.querySelectorAll('.card').forEach(card=>{const m=memberOf(card);if(!m)return;
+    /* 머리줄: 이름 · 성별 나이 · 수정 */
+    {const nl=card.querySelector('.head .who .nl');if(nl){const t=[m.sex,m.age?m.age+'세':''].filter(Boolean).join(' ');let s=nl.querySelector('.mk-pi');
+      if(!t){if(s)s.remove()}else{if(!s){s=E('span','mk-pi');(nl.querySelector('b')||nl.lastChild).after(s)}if(s.textContent!==t)s.textContent=t}}}
+    card.querySelectorAll('.gi').forEach(g=>{const n=(g.querySelector('.gl b')||{}).textContent;
+      const want=(n==='트레드밀'||(n==='스텝검사'&&!isTeen(card)))&&m.age&&m.sex&&+m.age<65&&+m.age>12;
+      let b=g.querySelector('.goalb');
+      if(want&&!b){b=B('goalb','목표',()=>{cur={no:m.no,kind:n,field:null,fresh:true};paint()});b.addEventListener('pointerdown',e=>e.stopPropagation());g.append(b)}
+      else if(!want&&b)b.remove()});
+    let box=card.querySelector(':scope>.mk');
+    if(!cur||cur.no!==m.no){if(box)box.remove();return}
+    const hd=card.querySelector(':scope>.head');if(!hd||!targets(card,cur.kind).length){if(box)box.remove();cur=null;return}
+    const sig=JSON.stringify([cur,info(m.no),m.age,m.sex]);
+    if(box&&box.dataset.sig===sig)return;
+    if(!box){box=E('div','mk');['pointerdown','pointerup','click','touchstart','touchmove'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));card.append(box);card.style.position='relative'}
+    box.textContent='';box.style.top=(hd.getBoundingClientRect().height+hd.offsetTop)+'px';build(card,m,box);box.dataset.sig=JSON.stringify([cur,info(m.no),m.age,m.sex])})}
+let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;paint()})};
+new MutationObserver(ms=>{if(ms.some(x=>!(x.target.closest&&x.target.closest('.mk'))))later()}).observe(R,{childList:true,subtree:true});
+addEventListener('resize',later);later();
+})();
 </script>
 </body>
 </html>
